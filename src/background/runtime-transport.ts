@@ -23,7 +23,13 @@ export function registerRuntimeTransport(service = new RuntimeService(chrome.sto
     if (!isRuntimeRequest(message)) {
       reply({ schemaVersion: 1, requestId: '', ok: false, error: failure(new Error('INVALID_MESSAGE')) }); return false;
     }
-    void service.execute(message).then(data => reply({ schemaVersion: 1, requestId: message.requestId, ok: true, data }),
+    if (message.type === 'ACTIVITY_EVENT') {
+      // Never accept arbitrary tab IDs or events from popup/extension pages or subframes.
+      if (sender.tab?.id === undefined || sender.frameId !== 0 || !sender.url?.startsWith('https://chatgpt.com/')) {
+        reply({ schemaVersion: 1, requestId: message.requestId, ok: false, error: failure(new Error('INVALID_MESSAGE')) }); return false;
+      }
+    }
+    void service.execute(message, sender.tab?.id === undefined ? undefined : { tabId: sender.tab.id }).then(data => reply({ schemaVersion: 1, requestId: message.requestId, ok: true, data }),
       error => reply({ schemaVersion: 1, requestId: message.requestId, ok: false, error: failure(error) }));
     return true;
   });
