@@ -8,7 +8,7 @@ Sprout is designed to be calm, useful, and easy to ignore when you need to focus
 
 ## Project status
 
-The Builder A foundation is scaffolded with TypeScript, React, Vite, and Chrome Manifest V3. The unpacked build includes a background worker, a read-only messaging client, a temporary popup for checking connectivity, and an empty Shadow DOM mount point on ChatGPT. **Live activity detection, accounting, consent controls, and the product UI are not implemented yet.** Observation is off, and no activity is recorded. The product requirements and contributor context are in [AGENTS.md](AGENTS.md).
+The Builder A foundation is scaffolded with TypeScript, React, Vite, and Chrome Manifest V3. The unpacked build includes a background worker, a read-only messaging client, a temporary popup for checking connectivity, and an empty Shadow DOM mount point on ChatGPT. A conservative ChatGPT adapter and lifecycle tests are implemented; its live completion signals are not yet validated. **Accounting, consent controls, and the product UI are not implemented yet.** Observation is off, and no activity is recorded. The product requirements and contributor context are in [AGENTS.md](AGENTS.md).
 
 ## What Sprout aims to provide
 
@@ -48,7 +48,7 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs the transport boundary tests, TypeScript checks, both release bundles, and a manifest/entry-point check. `npm run test`, `npm run typecheck`, and `npm run build` can also run separately. Build output is in `dist/`; it is not committed.
+`npm run check` runs transport, adapter lifecycle, and DOM-fixture tests, TypeScript checks, both release bundles, and a manifest/entry-point check. `npm run test`, `npm run typecheck`, and `npm run build` can also run separately. Build output is in `dist/`; it is not committed.
 
 ### Load the foundation in Chrome
 
@@ -58,7 +58,7 @@ npm run check
 4. Open or reload `https://chatgpt.com/`. In that page's DevTools Elements panel, locate `#sprout-extension-root` and its empty shadow root. There is no visible companion yet.
 5. After rebuilding, click **Reload** on the extension card, then reload ChatGPT. Inspect the extension card and service worker console for errors.
 
-Only the `storage` permission is requested. The content script is restricted to `https://chatgpt.com/*`; there are no remote scripts, network requests, or prompt/answer reads in this scaffold. Chrome installation and real-browser behavior still require the manual checks above.
+Only the `storage` permission is requested. The content script is restricted to `https://chatgpt.com/*`; there are no remote scripts, network requests, or prompt/answer reads. Chrome installation and real-browser behavior still require manual checks. See [adapter validation](docs/adapter-validation.md) for current evidence, integration boundaries, and the pending live checklist.
 
 ### Builder B handoff
 
@@ -76,7 +76,7 @@ Run `npm run dev` and open the printed local URL followed by `/popup.html`. Outs
 
 ### Next Builder A milestone
 
-Implement and validate the replaceable ChatGPT adapter: establish a baseline without replaying old chats, confirm submission plus a new user turn, and validate assistant completion/stop/navigation signals. Then add consent-gated activity transport and authoritative background accounting so a synthetic start/completion yields exactly 0.3 Wh once. Current read-only responses are scaffold defaults, not persisted usage records or evidence of live detection.
+The replaceable adapter now establishes a baseline, requires submission evidence plus a new user turn, and handles candidate completion/stop/navigation signals. Fixture tests verify lifecycle behavior. Its live text profile remains unvalidated, so ordinary-looking activity is classified as unknown. Next, connect consent-gated activity/status transport and authoritative background accounting, then run the [live validation checklist](docs/adapter-validation.md). A synthetic start/completion should yield exactly 0.3 Wh once before enabling real estimates. Current read-only responses are scaffold defaults, not persisted usage records or evidence of live detection.
 
 The PRD calls for a local demo mode that is always labeled **Demo**, uses separate or no persistence, and never mixes simulated activity with live totals. It also calls for real-browser checks of supported ChatGPT workflows and honest documentation of unsupported cases.
 
