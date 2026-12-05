@@ -1,4 +1,5 @@
-import type { PlatformClient, SessionSummary, SproutSettings } from '../contracts';
+import type { PetPreferences, PlatformClient, SessionSummary, SproutSettings } from '../contracts';
+import { CompanionComfort } from './CompanionComfort';
 import { RuntimeSettings } from './RuntimeControls';
 export function MethodView({ summary }: { summary: SessionSummary | null }) {
   return <section className="support-view"><h2>How we estimate</h2>
@@ -13,11 +14,11 @@ export function MethodView({ summary }: { summary: SessionSummary | null }) {
     <p>Normal use is local. Choosing a source link opens that external site. Method copy reviewed December 5, 2026.</p>
   </section>;
 }
-export function SettingsView({ settings, client }: { settings: SproutSettings | null; client?: PlatformClient }) {
+export function SettingsView({ settings, client, preferences }: { settings: SproutSettings | null; client?: PlatformClient; preferences?: PetPreferences }) {
   return <section className="support-view"><h2>Settings</h2><dl>
     <dt>Observation</dt><dd>{settings?.enabled ? 'Enabled' : 'Off'}</dd>
     <dt>Tips</dt><dd>{settings?.tipsEnabled ? 'On' : 'Off'}</dd>
     <dt>Theme</dt><dd>{settings?.theme ?? 'Unavailable'}</dd>
     <dt>Retention</dt><dd>30 days</dd>
-  </dl><RuntimeSettings settings={settings} client={client}/></section>;
+  </dl><CompanionComfort client={client} preferences={preferences}/><RuntimeSettings settings={settings} client={client}/></section>;
 }

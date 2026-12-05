@@ -36,6 +36,7 @@ Read the official UN targets: [SDG 12](https://sdgs.un.org/goals/goal12) · [SDG
 - **A report to keep:** export the visible session/day summary as JSON, with coverage and explicit demo labels; no prompts, answers, or chat identifiers are included.
 - **Trust and control:** inspect the methodology, choose observation and tip preferences, and manage local data.
 - **Practical guidance:** the intended experience offers at most one optional suggestion per session, with no additional AI calls.
+- **Companion comfort:** turn on Quiet mode to keep Posie still and hide her floating badge, or use Bring Posie back to restore her default position. Totals stay in the panel.
 - **A calm interface:** keyboard interactions, light/dark themes, reduced motion, and an isolated in-page panel.
 
 ## Try Posie

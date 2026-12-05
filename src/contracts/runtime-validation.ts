@@ -8,7 +8,8 @@ export function validSettingsPatch(v: unknown): v is SettingsPatch {
     key === 'theme' ? ['system','light','dark'].includes(value as string) : typeof value === 'boolean');
 }
 export function validPetPatch(v: unknown): boolean {
-  return object(v) && only(v, ['name','coat','accessory','position']) && Object.entries(v).every(([key,value]) => {
+  return object(v) && only(v, ['name','coat','accessory','position','quietMode']) && Object.entries(v).every(([key,value]) => {
+    if (key === 'quietMode') return typeof value === 'boolean';
     if (key === 'name') return typeof value === 'string' && value.length <= 16;
     if (key === 'coat') return ['honey','berry','lilac','moss'].includes(value as string);
     if (key === 'accessory') return ['none','flower'].includes(value as string);

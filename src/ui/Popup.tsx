@@ -40,7 +40,7 @@ function Popup() {
     <nav className="surface-nav" aria-label="Posie views">{['today', 'session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
     {view === 'today' && summary && <><EnergyView sendPreview={presentationBuild} label={summary.demo && !presentationBuild ? 'Demo · Today' : 'Today'} energy={summary.today}/><aside className="education-card"><h2>Useful work matters</h2><p>The goal is deliberate use that helps you complete your task.</p></aside></>}
     {view === 'session' && summary && (summary.sessionId ? <EnergyView sendPreview={presentationBuild} label={summary.demo && !presentationBuild ? 'Demo · This session' : 'This session'} energy={summary.session} attempts={attempts} trail/> : <p>No current session is available. Open ChatGPT to see Posie in action.</p>)}
-    {view === 'settings' && <SettingsView settings={settings} client={client}/>}
+    {view === 'settings' && <SettingsView settings={settings} client={client} preferences={preferences}/>}
     {view === 'method' && <MethodView summary={summary}/>}
     <div className="surface-nav"><ObservationControl client={client} settings={settings} demo={summary?.demo && !presentationBuild} onSetup={()=>setView('settings')}/><button onClick={() => refresh()} disabled={loading}>Refresh totals</button></div>
     <p id="pause-note" className="popup-note">Observation preferences update across tabs. Live accounting is not connected yet.</p>

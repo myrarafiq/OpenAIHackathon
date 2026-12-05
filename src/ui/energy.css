@@ -24,3 +24,7 @@
 
 .chronological-trail { padding: 12px 0 0 18px; border-top: 1px solid var(--border, #dde3d6); font-size: 12px; line-height: 1.7; }
 .chronological-trail time { font-variant-numeric: tabular-nums; }
+.comfort-controls { border: 1px solid var(--border, #dde3d6); border-radius: 14px; padding: 14px; margin: 12px 0 18px; min-width: 0; }
+.comfort-controls legend { font-weight: 650; padding: 0 5px; }
+.comfort-controls label { display: flex; gap: 8px; align-items: center; }
+.comfort-controls p { font-size: 12px; line-height: 1.5; color: var(--muted, #58665a); }
