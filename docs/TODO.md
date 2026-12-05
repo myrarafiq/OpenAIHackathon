@@ -53,7 +53,8 @@ Integrated implementation status as of December 5, 2026. Checked items are imple
 
 ## P1 (after P0 is stable)
 
-- [ ] Seven-day history, optional outcome reflection, JSON export, reusable phrasing, and rotating education cards.
+- [x] **Summary JSON export** (`feature/session-report-export`): download session/day totals and coverage from popup/panel, with explicit demo/send-intent labels and no conversation content or identifiers. Local browser download and JSON contents verified; installed-Chrome export remains pending.
+- [ ] Seven-day history, optional outcome reflection, reusable phrasing, and rotating education cards.
 
 ## Updating this list
 
@@ -66,3 +67,7 @@ Keep completed implementation separate from pending integration and real-browser
 - [ ] Capture the installed Posie Demo on the actual ChatGPT page in Chrome. Do not mark local preview screenshots as an installed-extension check.
 
 - [x] **Deadline demo safety** (`feature/demo-send-safety`): exclude companion events and unrelated keyboard input from send counts; serialize reset with accepted sends and recover after update failures. Automated regression checks added.
+
+## Team-reported Chrome verification
+
+Myra confirmed on December 5, 2026 that the team verified the current demo on Sohaila’s computer in Chrome at the actual ChatGPT site. This records the reported working demo; it does not mark production accounting, all multi-tab/persistence scenarios, or the new report export as installed-browser verified.

@@ -1,3 +1,4 @@
+import { ExportReport } from './ExportReport';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useRuntime } from './useRuntime';
@@ -43,6 +44,7 @@ function Popup() {
     {view === 'method' && <MethodView summary={summary}/>}
     <div className="surface-nav"><ObservationControl client={client} settings={settings} demo={summary?.demo && !presentationBuild} onSetup={()=>setView('settings')}/><button onClick={() => refresh()} disabled={loading}>Refresh totals</button></div>
     <p id="pause-note" className="popup-note">Observation preferences update across tabs. Live accounting is not connected yet.</p>
+    <ExportReport summary={summary} attempts={attempts} presentation={presentationBuild} disabled={loading || !!error}/>
     <a className="open-chat" href="https://chatgpt.com/" target="_blank" rel="noreferrer">Open ChatGPT ↗</a>
     <footer className="popup-note">Energy figures are estimates. Your conversation content is not saved by Posie.</footer>
   </main>;
