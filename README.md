@@ -1,4 +1,9 @@
-<p align="center"><img src="src/assets/posie-readme.png" width="180" alt="Posie, your little energy companion"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="src/assets/posie-readme.png">
+    <img src="src/assets/posie-readme.gif" width="180" alt="Posie gently bobbing and blinking, your little energy companion">
+  </picture>
+</p>
 <h1 align="center">Meet Posie 🌱</h1>
 <p align="center"><strong>A little awareness for every big idea.</strong><br>A small companion for more mindful AI use.<br>Built for <strong>OpenAI Hackday × VIP at NYU</strong>.</p>
 
