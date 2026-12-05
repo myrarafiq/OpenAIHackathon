@@ -20,7 +20,10 @@ export function mountLiveChromeDemo(shadow:ShadowRoot) {
       attempts:[...(current.attempts??[]),{attemptId:crypto.randomUUID(),sessionId:'demo-showcase',tabSessionId:'demo-tab',startedAt:now,completedAt:now,status:'completed',workload:'text',explicitRegeneration:false,estimatedWh:.3}]});
   };
   let pending=Promise.resolve();
-  const recordSend=()=>{pending=pending.then(addExchange).catch(()=>{});};
+  const recordSend=()=>{pending=pending.then(addExchange).catch(()=>{
+    const notice=shadow.querySelector('#companion-pause-note');
+    if(notice)notice.textContent='Could not update this estimate. Refresh ChatGPT and retry.';
+  });};
   observeSends(doc,recordSend);
   const reset=async()=>{client.setDemoSnapshot(await createChromeDemoClient().getSnapshot('sender-tab'));};
   const sessionActions=createElement('div',{className:'surface-nav'},
