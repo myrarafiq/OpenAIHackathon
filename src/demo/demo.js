@@ -1,3 +1,5 @@
+import { renderDemoPets } from "./pixel-pets";
+
 (() => {
   const fixturePicker = document.querySelector("#fixture-picker");
   const themePicker = document.querySelector("#theme-picker");
@@ -10,7 +12,6 @@
   const petName = document.querySelector("#pet-name");
   const petColor = document.querySelector("#pet-color");
   const petAccessory = document.querySelector("#pet-accessory-choice");
-  const petFaces = [...document.querySelectorAll(".pet-face")];
   const dock = document.querySelector(".sprout-dock");
   const appearanceKey = "sprout-demo-pet-appearance-v1";
   const allowedCoats = new Set([...petColor.options].map(option => option.value));
@@ -50,10 +51,7 @@
     document.querySelector("#pet-name-display").textContent = appearance.name;
     document.querySelectorAll("[data-name-widget]").forEach(node => node.textContent = appearance.name);
     widget.setAttribute("aria-label", `Toggle ${appearance.name} panel; drag to move`);
-    petFaces.forEach(face => {
-      face.style.setProperty("--pet-coat", appearance.coat);
-      face.querySelector(".pet-accessory").dataset.accessory = appearance.accessory;
-    });
+    renderDemoPets(appearance, widget.dataset.status);
     try { localStorage.setItem(appearanceKey, JSON.stringify(appearance)); } catch { /* Preview remains usable when storage is unavailable. */ }
   }
 
@@ -78,6 +76,8 @@
       if (value !== undefined) node.textContent = value;
     });
     widget.dataset.status = state.statusTone;
+    renderDemoPets({ name: petName.value.trim() || "Sprout", coat: petColor.value,
+      accessory: petAccessory.value }, state.statusTone);
     document.querySelectorAll("[data-status-text]").forEach((node) => {
       node.textContent = state.status;
     });
@@ -127,21 +127,6 @@
       widget.focus();
     }
   });
-  document.addEventListener("pointermove", (event) => {
-    petFaces.forEach(face => {
-      const box = face.getBoundingClientRect();
-      const x = (event.clientX - box.left) / box.width * 32;
-      const y = (event.clientY - box.top) / box.height * 32;
-      face.querySelectorAll(".pet-pupil").forEach(pupil => {
-        const baseX = Number(pupil.dataset.baseX);
-        const baseY = Number(pupil.dataset.baseY);
-        const angle = Math.atan2(y - baseY, x - baseX);
-        const distance = Math.min(1, Math.hypot(x - baseX, y - baseY) / 12);
-        pupil.setAttribute("x", String(Number(pupil.dataset.homeX) + Math.round(Math.cos(angle) * distance)));
-        pupil.setAttribute("y", String(Number(pupil.dataset.homeY) + Math.round(Math.sin(angle) * distance)));
-      });
-    });
-  }, { passive: true });
   widget.addEventListener("pointerdown", event => {
     if (event.button !== 0) return;
     widget.setPointerCapture(event.pointerId);

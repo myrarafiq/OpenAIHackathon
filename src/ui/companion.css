@@ -37,27 +37,4 @@
 .companion-widget:active { cursor: grabbing; }
 .companion-reading { position: absolute; right: -22px; bottom: -2px; padding: 4px 7px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); white-space: nowrap; font-size: 10px; box-shadow: 0 3px 9px rgb(36 58 45 / 12%); pointer-events: none; }
 .companion-reading strong { font-size: 10px; font-variant-numeric: tabular-nums; }
-.sprout-pet { overflow: visible; flex: none; width: 48px; height: 48px; image-rendering: pixelated; shape-rendering: crispEdges; }
-.companion-identity .sprout-pet { width: 56px; height: 56px; }
-.sprout-pet.widget-pet { width: 80px; height: 80px; image-rendering: pixelated; filter: drop-shadow(0 5px 4px rgb(36 58 45 / 12%)); }
-.pet-leaves { fill: #9bbb79; }
-.pet-outline { fill: #4f7449; }
-.pet-stem { fill: #4f7449; }
-.pet-body { fill: var(--pet-coat, #f3d7b5); }
-.pet-white { fill: #fffdf8; }
-.sprout-pupil { fill: #344536; transition: x 90ms ease-out, y 90ms ease-out; }
-.pet-glint { fill: #fff; pointer-events: none; }
-.pet-cheeks { fill: #e9a0a3; opacity: .9; }
-.pet-smile { fill: #9b6b53; }
-.pet-flower path { fill: #f2a9b5; }
-.pet-flower .flower-center { fill: #ffd778; }
-.pet-eye { transform-box: fill-box; transform-origin: center; animation: sprout-blink 5.2s ease-in-out infinite; }
-@keyframes sprout-blink { 0%, 44%, 48%, 82%, 86%, 100% { transform: scaleY(1); } 46%, 84% { transform: scaleY(.08); } }
-.sprout-pet[data-status="thinking"] .pet-leaves { transform-box: fill-box; transform-origin: center; animation: leaf-sway 1.2s ease-in-out infinite alternate; }
-@keyframes leaf-sway { to { transform: rotate(8deg); } }
-.sprout-pet[data-status="idle"] { animation: pet-float 3.8s ease-in-out infinite; }
-@keyframes pet-float { 50% { transform: translateY(-3px); } }
-.companion-root[data-hidden="true"] .pet-eye { animation-play-state: paused; }
-.companion-root[data-hidden="true"] .sprout-pet { animation-play-state: paused; }
 @media (max-width: 520px) { .companion-panel { width: min(340px, calc(100vw - 20px)); max-height: calc(100vh - 150px); } }
-@media (prefers-reduced-motion: reduce) { .pet-eye, .sprout-pet[data-status="thinking"] .pet-leaves, .sprout-pet[data-status="idle"] { animation: none; } .sprout-pupil { transition: none; } }

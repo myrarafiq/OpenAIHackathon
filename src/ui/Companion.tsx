@@ -6,8 +6,8 @@ import { Pet } from './Pet';
 import styles from './companion.css?inline';
 
 const coats: { value: PetPreferences['coat']; label: string }[] = [
-  { value: 'honey', label: 'Honey cream' }, { value: 'berry', label: 'Berry milk' },
-  { value: 'lilac', label: 'Lilac cloud' }, { value: 'moss', label: 'Moss pudding' },
+  { value: 'honey', label: 'Original mint' }, { value: 'berry', label: 'Berry milk' },
+  { value: 'lilac', label: 'Lilac cloud' }, { value: 'moss', label: 'Forest sprout' },
 ];
 
 function displayWh(value: number | null): string {
