@@ -127,7 +127,7 @@ export function Companion({ client,initialOpen=false,closeOnOutside=true,session
   const hasCoverageGap = !!summary && (summary.session.coverage !== 'complete'
     || summary.session.interruptedAttempts > 0 || summary.session.unsupportedAttempts > 0 || summary.session.unknownAttempts > 0);
   const coverage = summary?.session.unsupportedAttempts
-    ? 'This session includes activity Sprout can’t estimate yet.'
+    ? 'This session includes activity Posie can’t estimate yet.'
     : summary?.session.interruptedAttempts
       ? `${summary.session.interruptedAttempts} interrupted response${summary.session.interruptedAttempts === 1 ? '' : 's'} aren’t included in this total.`
       : summary?.session.unknownAttempts ? 'Some activity could not be classified and is not included.' : '';
@@ -214,7 +214,7 @@ export function Companion({ client,initialOpen=false,closeOnOutside=true,session
     </section>
     <button ref={widgetRef} className="companion-widget" type="button"
       aria-label={`${preferences.name} companion. Click to open its panel, drag to move. Use arrow keys to move when focused.`}
-      aria-controls="companion-panel" aria-expanded={open} title="Click for Sprout; drag to move"
+      aria-controls="companion-panel" aria-expanded={open} title="Click for Posie; drag to move"
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp} onKeyDown={onWidgetKeyDown}
       onClick={() => { if (draggedClickRef.current) { draggedClickRef.current = false; return; } setOpen(value => !value); }}>

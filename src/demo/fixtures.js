@@ -56,7 +56,7 @@ window.SPROUT_FIXTURES = {
     count: "Unsupported activity observed",
     today: "2.1 Wh",
     trail: ["Unsupported activity"],
-    coverage: "This session includes activity Sprout can’t estimate yet.",
+    coverage: "This session includes activity Posie can’t estimate yet.",
     tip: ""
   },
   paused: {
@@ -68,7 +68,7 @@ window.SPROUT_FIXTURES = {
     count: "3 completed exchanges",
     today: "2.1 Wh",
     trail: ["Exchange 1", "Exchange 2", "Exchange 3"],
-    coverage: "New activity won’t be recorded while Sprout is paused.",
+    coverage: "New activity won’t be recorded while Posie is paused.",
     tip: ""
   }
 };

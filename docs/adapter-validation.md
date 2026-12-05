@@ -17,10 +17,10 @@ activity, or calculate energy. Normal release builds omit its controls and fixtu
 ## Run validation in Chrome
 
 1. Run `npm run build:validation` (use `npm.cmd` in PowerShell if needed).
-2. In `chrome://extensions`, temporarily disable other unpacked Sprout builds
+2. In `chrome://extensions`, temporarily disable other unpacked Posie builds
    so only one content script owns the mount point. Keep their files/data intact.
 3. Enable Developer mode, choose **Load unpacked**, and select `dist-validation`.
-   Its extension name is **Sprout — Adapter validation**. Use this folder rather
+   Its extension name is **Posie — Adapter validation**. Use this folder rather
    than `dist`; the normal build intentionally has no validation controls.
 4. Reload ChatGPT. Expand **Developer adapter check — off** at the top right.
    It does not observe activity until you click **Start validation**. Collapse

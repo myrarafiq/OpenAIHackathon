@@ -32,11 +32,11 @@ export function RuntimeSettings({settings,client}: {settings:SproutSettings|null
   if (!client?.updateSettings) return <p>Settings are read only in this preview.</p>;
   return <fieldset disabled={busy} style={{border:0,padding:0,minWidth:0}}>
     {!settings.onboardingCompleted && <section aria-label="Observation setup">
-      {step === 1 ? <><h3>Meet Sprout</h3><p>A little awareness for every big idea. Sprout helps you understand supported chat activity while you do useful work.</p>
+      {step === 1 ? <><h3>Meet Posie</h3><p>A little awareness for every big idea. Posie helps you understand supported chat activity while you do useful work.</p>
         <button onClick={()=>setStep(2)}>Continue setup</button></> : <><h3>A quick note about the numbers</h3>
-        <p>Sprout estimates electricity; it cannot measure OpenAI’s actual electricity use. Your prompts and answers are not saved by Sprout. Normal use is local.</p>
+        <p>Posie estimates electricity; it cannot measure OpenAI’s actual electricity use. Your prompts and answers are not saved by Posie. Normal use is local.</p>
         <p>Live accounting is not connected in this build. Enabling the observation preference does not make a numeric estimate available.</p>
-        <button onClick={event=>{if(event.isTrusted)void patch({enabled:true,onboardingCompleted:true});}}>Enable Sprout</button>
+        <button onClick={event=>{if(event.isTrusted)void patch({enabled:true,onboardingCompleted:true});}}>Enable Posie</button>
         <button onClick={event=>{if(event.isTrusted)void patch({enabled:false,onboardingCompleted:true});}}>Not now</button></>}
     </section>}
     <p>Observation preference: <strong>{settings.enabled ? 'Enabled' : 'Off'}</strong>. Live accounting remains unavailable.</p>
@@ -47,7 +47,7 @@ export function RuntimeSettings({settings,client}: {settings:SproutSettings|null
     </select></p>
     <p>Retention: 30 days. Guidance rules and production activity storage are separate unfinished work.</p>
     <button disabled={!client.clearLocalData} onClick={()=>setConfirm('clear')}>Delete local activity</button>
-    <button disabled={!client.resetExtension} onClick={()=>setConfirm('reset')}>Reset Sprout</button>
+    <button disabled={!client.resetExtension} onClick={()=>setConfirm('reset')}>Reset Posie</button>
     {confirm && <div role="group" aria-label="Confirm data deletion"><p>{confirm==='clear'
       ? 'Delete local activity and tip history? Your settings and pet appearance will stay.'
       : 'Reset activity, tip history, settings and pet appearance? Observation will turn off.'}</p>

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ACTIVITY_KEYS, RuntimeService, SETTINGS_KEY } from './runtime-service';
-import { PET_KEY } from '../contracts/preferences';
+import { PET_KEY, parsePet } from '../contracts/preferences';
 import type { RuntimeRequest, RuntimeSnapshot } from '../contracts';
 import { isRuntimeRequest } from '../contracts/runtime-validation';
 
@@ -66,7 +66,7 @@ describe('authoritative settings and preference store', () => {
     expect(data['sprout.demo.rehearsal.v1']).toBeDefined();
     await service.execute(request('RESET_EXTENSION'));
     expect((await service.snapshot()).settings.enabled).toBe(false);
-    expect((await service.snapshot()).petPreferences.name).toBe('Sprout');
+    expect((await service.snapshot()).petPreferences.name).toBe('Posie');
   });
   it('unsubscribes listeners and gives each consumer isolated snapshots', async () => {
     const unlisten=service.listen(s=>{s.settings.theme='dark';});
@@ -82,5 +82,14 @@ describe('authoritative settings and preference store', () => {
     expect(isRuntimeRequest(message)).toBe(false);
     await expect(service.execute(message as RuntimeRequest)).rejects.toThrow('INVALID_MESSAGE');
     expect(data).toEqual({});
+  });
+});
+
+describe('Posie branding compatibility', () => {
+  it('uses Posie for fresh and legacy factory names while preserving custom names and preferences', () => {
+    expect(parsePet(null).name).toBe('Posie');
+    expect(parsePet({ name: 'Sprout', coat: 'berry', position: { x: .4, y: .6 } })).toMatchObject({ name: 'Posie', coat: 'berry', position: { x: .4, y: .6 } });
+    expect(parsePet({ name: 'Clover' }).name).toBe('Clover');
+    expect(PET_KEY).toBe('sprout.petPreferences.v1');
   });
 });

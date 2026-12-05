@@ -2,7 +2,7 @@ import type { PlatformClient, SessionSummary, SproutSettings } from '../contract
 import { RuntimeSettings } from './RuntimeControls';
 export function MethodView({ summary }: { summary: SessionSummary | null }) {
   return <section className="support-view"><h2>How we estimate</h2>
-    <p>These are estimates. Sprout cannot measure OpenAI’s actual electricity use.</p>
+    <p>These are estimates. Posie cannot measure OpenAI’s actual electricity use.</p>
     <p>The prototype calculation is completed eligible text exchanges × 0.3 Wh. This coarse GPT-4o proxy is based on Epoch AI’s February 2025 analysis, cited by OpenAI Academy.</p>
     <p>Current models, response length, reasoning and infrastructure can differ. Interrupted responses and unsupported workloads are excluded; coverage gaps are shown beside totals.</p>
     <p>Electricity is distinct from carbon emissions. This figure excludes training and full lifecycle impacts and does not establish environmental savings.</p>

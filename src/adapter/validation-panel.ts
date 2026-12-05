@@ -35,7 +35,7 @@ export function mountAdapterValidation(shadow: ShadowRoot,
   const heading = doc.createElement('h2');
   heading.textContent = 'Live DOM validation • No energy accounting';
   const explanation = doc.createElement('p');
-  explanation.textContent = 'Start only when you want to test this tab. Sprout reads structural signals; it does not save or send prompts or answers. Activity metadata stays in this panel’s memory. Stop or reload ends validation.';
+  explanation.textContent = 'Start only when you want to test this tab. Posie reads structural signals; it does not save or send prompts or answers. Activity metadata stays in this panel’s memory. Stop or reload ends validation.';
   const note = doc.createElement('p');
   note.textContent = 'Text profile unvalidated: ordinary-looking activity remains unknown. This is developer validation, not a live energy estimate.';
   const status = doc.createElement('p');

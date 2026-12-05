@@ -1,113 +1,117 @@
-﻿# Sprout
+<p align="center"><img src="src/assets/sprout-mascot.svg" width="88" alt="Posie, your little energy companion"></p>
+<h1 align="center">Meet Posie 🌱</h1>
+<p align="center"><strong>A little awareness for every big idea.</strong><br>A small companion for more mindful AI use.<br>Built for <strong>OpenAI Hackday × VIP at NYU</strong>.</p>
 
-**A little awareness for every big idea.**
+## Our pitch
 
-Sprout is a Chrome desktop extension for ChatGPT that makes estimated electricity use visible while you work. A small companion sits beside the composer, tracks eligible text exchanges, and offers an optional, practical sustainability suggestion when it may help.
+AI helps us turn questions into ideas in seconds, but the resources behind an answer are easy to overlook. **Posie brings a little energy awareness into the place where that work happens.**
 
-Sprout is designed to be calm, useful, and easy to ignore when you need to focus. It supports awareness and deliberate work; it is not a usage limit or a measure of actual data-center consumption.
+Posie is a Chrome extension for ChatGPT with a friendly, customizable pixel companion beside the composer. Its session panel makes approximate electricity use understandable, explains gaps in what can be estimated, and offers occasional practical ideas for more deliberate AI use. The aim is to help people complete useful work while noticing the resources behind it.
 
-## Project status
+We designed Posie to make sustainability approachable: a quiet companion, clear estimates, and optional guidance without guilt or arbitrary usage limits.
 
-The extension foundation, expressive pixel mascot, draggable Shadow DOM companion, session-panel and toolbar-popup UI, isolated background rehearsal, and developer adapter-validation build are integrated. The adapter has automated baseline/lifecycle checks; live ChatGPT completion signals remain unvalidated. **Production event transport and energy accounting remain unfinished.** S2 adds explicit consent/settings controls, serialized preference writes and live runtime snapshots. Observation defaults off; enabling the preference does not make an energy estimate available. See [docs/TODO.md](docs/TODO.md) for completed implementation and pending validation.
+## Why the UN Sustainable Development Goals matter
 
-## What Sprout aims to provide
+Our original product brief targets **SDG 12 — Responsible Consumption and Production**, supported by **SDG 13 — Climate Action**. Posie connects those goals to everyday digital habits:
 
-- A compact in-page companion and an expanded session panel.
-- Session and daily electricity estimates for supported, completed text exchanges.
-- Clear coverage notes for interrupted, unsupported, or unobservable activity.
-- An extension popup, first-use onboarding, settings, and an accessible methodology view.
-- Optional, locally bundled sustainability guidance, with no extra AI calls.
-- Local persistence, pause/resume controls, and deletion of local activity data.
-- Light and dark themes, keyboard access, and reduced-motion support.
+| Target | How Posie aims to contribute |
+| --- | --- |
+| **Primary: SDG 12.8 — Information and awareness for sustainable lifestyles** | Make the resource implications of AI activity visible and explain what an electricity estimate means, where it comes from, and what it leaves out. |
+| **Supporting: SDG 12.2 — Efficient use of natural resources** | Encourage deliberate choices, such as clarifying requirements and reflecting before an unnecessary repeat generation, while preserving task usefulness. |
+| **Supporting: SDG 13.3 — Climate education and awareness** | Help users understand that electricity consumption and carbon emissions are related but distinct, and that carbon estimates need additional assumptions. |
 
-## Estimates and limitations
+These are product alignment goals. Posie does **not** measure the UN’s official indicators, demonstrate verified environmental savings, or claim that fewer prompts always mean less electricity.
 
-The MVP uses a versioned proxy of approximately **0.3 Wh per eligible completed text exchange**, based on a typical GPT-4o query estimate cited by OpenAI Academy from Epoch AI research. Sprout cannot measure actual OpenAI electricity use, hidden reasoning, infrastructure allocation, or the exact workload behind a response. Real consumption varies by model, request, and infrastructure.
+Read the official UN targets: [SDG 12](https://sdgs.un.org/goals/goal12) · [SDG 13](https://sdgs.un.org/goals/goal13).
 
-The estimate is calculated as:
+## The experience
 
-```text
-estimated Wh = eligible completed exchanges × profile Wh per exchange
-```
+- **A little character:** meet Posie, a draggable pixel mascot with appearance choices and expressive reactions.
+- **An understandable session:** view estimated Wh, a stated-power 10 W LED comparison, daily/session summaries, and activity coverage.
+- **Trust and control:** inspect the methodology, choose observation and tip preferences, and manage local data.
+- **Practical guidance:** the intended experience offers at most one optional suggestion per session, with no additional AI calls.
+- **A calm interface:** keyboard interactions, light/dark themes, reduced motion, and an isolated in-page panel.
 
-Interrupted and unsupported activity is excluded from the numeric estimate and shown as a coverage limitation. An unavailable estimate is not presented as zero. See [AGENTS.md](AGENTS.md) for implementation guardrails; the extension’s methodology view should provide the full source, calculation, and limitations.
+## Try Posie
 
-## Team
-
-- **Builder A — Sohaila:** extension integration and data, including the manifest/build, ChatGPT adapter, background worker, messaging, storage, sessions, estimation, and event correctness.
-- **Builder B — Myra:** product experience and guidance, including UI, mascot/assets, onboarding, settings, methodology presentation, accessibility, and demo experience.
-
-Shared contracts are maintained by Builder A and reviewed by both builders. Coordinate before changing shared contracts or dependencies.
-
-## Development
-
-Requires Node.js 22.12 or newer and npm. In Windows PowerShell, use `npm.cmd` if the execution policy blocks `npm.ps1`.
+Requires **Node.js 22.12+** and npm:
 
 ```sh
 npm ci
-npm run check
+npm run dev
 ```
 
-`npm run check` runs transport, adapter lifecycle, and DOM-fixture tests, TypeScript checks, both release bundles, and a manifest/entry-point check. `npm run test`, `npm run typecheck`, and `npm run build` can also run separately. Build output is in `dist/`; it is not committed.
+Open the local URL printed by Vite, followed by one of these paths:
 
-### Developer adapter validation
+| Preview | Path |
+| --- | --- |
+| Product popup | `/popup.html` |
+| Presentation preview with illustrative figures | `/showcase.html` |
+| Companion fixture preview | `/src/demo/index.html` |
+| Mascot moods and reactions | `/src/demo/mascot.html` |
+| Isolated start/complete/replay rehearsal | `/popup.html?rehearsal` |
 
-Run `npm run build:validation` to produce a separate `dist-validation/` extension named **Sprout — Adapter validation**. Temporarily disable other Sprout builds, load this folder through Chrome's **Load unpacked** control, and reload ChatGPT. Expand **Developer adapter check — off** and click **Start validation** only when ready to test. The panel provides stop, retry, structural snapshots, and the latest 100 metadata log entries. It keeps no activity history, changes no normal settings, and produces no energy estimates. Reload resets it to off.
+Preview and presentation figures are simulated. They demonstrate the interface, not measured electricity consumption or validated live accounting.
 
-Follow the [validation instructions and live checklist](docs/adapter-validation.md). The validation popup also links to a **Demo — synthetic adapter check** page for testing controls without sending prompts. Normal builds exclude the validation panel and fixture. Both builds check that content scripts do not require Node globals, including the React `process.env` issue discovered during UI integration review.
+### Install the Chrome prototype
 
-### Load the foundation in Chrome
+```sh
+npm run build
+```
 
-1. Run `npm run build`.
-2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select this repository's `dist` folder.
-3. Open the Sprout toolbar popup to see Today, Session, Settings, and Method. It uses the runtime snapshot client; observation defaults off and accounting is explicitly unavailable. Open the extension popup URL with `?rehearsal` for the separate labeled background demo.
-4. Open or reload `https://chatgpt.com/`. The fixed Sprout companion should appear above the composer area. In DevTools Elements, locate `#sprout-extension-root` and its isolated shadow root.
-5. After rebuilding, click **Reload** on the extension card, then reload ChatGPT. Inspect the extension card and service worker console for errors.
+1. Open `chrome://extensions` and enable **Developer mode**.
+2. Choose **Load unpacked** and select `dist`.
+3. Open or reload `https://chatgpt.com/`, then open Posie’s toolbar popup.
+4. After rebuilding, reload the extension and the ChatGPT tab.
 
-Only the `storage` permission is requested. The content script is restricted to `https://chatgpt.com/*`; there are no remote scripts, network requests, or prompt/answer reads. Chrome installation and real-browser behavior still require manual checks. See [adapter validation](docs/adapter-validation.md) for current evidence, integration boundaries, and the pending live checklist.
+For the dedicated presentation build, run `npm run build:demo` and load `dist-demo`. It starts at zero beside the actual ChatGPT page and updates illustrative totals when a newly submitted user turn is detected. It does not read message contents or persist activity, settings, or preferences. Send-based figures do not establish completed-response energy accounting. See [the Chrome demo guide](docs/chrome-demo.md).
 
-### Builder B handoff
+## Current status
 
-- Import `PlatformClient` and the PRD data types from `src/contracts/`.
-- Use `createMockClient` from `src/platform/mock-client.ts` in fixture-driven UI work. It accepts summary/settings overrides, returns isolated copies, always sets `demo: true`, and never touches storage.
-- Use `createChromeClient` from `src/platform/chrome-client.ts` in the extension. Both clients preserve `getSummary()` and `getSettings()` and add settings/preferences mutations, snapshot subscriptions, clear and reset. See [S2 verification](docs/s2-verification.md).
-- For example: `createMockClient({ summary: { observationStatus: 'unavailable' } })`.
-- `popup.html` opens the product popup in `src/ui/Popup.tsx`. The isolated rehearsal remains available with `?rehearsal`; validation builds also expose the synthetic adapter fixture.
-- `src/adapter/content.ts` creates `#sprout-extension-root` with an open shadow root and mounts the current companion UI there. Pet appearance preferences use a separate namespaced key in extension local storage and sync across ChatGPT tabs.
-- S2 settings/preferences writes and snapshot subscriptions are implemented and agreed. Activity-event transport and production accounting remain pending. Subsequent contract changes should remain additive.
+The companion, session panel, toolbar popup, consent/settings/preferences controls, runtime snapshots, conservative adapter, and isolated demo/validation tooling are implemented. **Production activity transport and energy accounting are still unfinished, and live ChatGPT completion detection remains unvalidated.** Observation defaults off; enabling the preference does not make a numeric estimate available. Active-tab session lookup and some live integration checks remain pending.
 
-### Local preview
+The [delivery checklist](docs/TODO.md) separates implemented features, work in progress, and browser validation. The product direction and behavior remain the same following the rename from Sprout to Posie.
 
-Run `npm run dev` and open the printed local URL followed by `/popup.html`. Outside the extension it explicitly shows **Demo — mock transport** and uses no extension storage. The standalone fixture preview is at [`src/demo/index.html`](src/demo/index.html); its pet customizations are saved locally in that preview origin. Neither preview is a live ChatGPT integration. The dev server is not loaded by the installed extension.
+## About the numbers
 
-### Builder A milestone
+Posie estimates electricity; it cannot measure OpenAI’s actual server consumption. The initial prototype uses a coarse **0.3 Wh per eligible completed text exchange** proxy for typical GPT-4o activity, based on [Epoch AI’s February 2025 analysis](https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use), cited by [OpenAI Academy](https://academy.openai.com/en/public/clubs/higher-education-05x4z/resources/environmental-impact-of-ai).
 
-The baseline/lifecycle adapter and isolated developer validation mode are implemented. Next validate the installed extension against ChatGPT and implement consent-gated activity/status transport and authoritative production accounting. S2 settings/preferences/subscriptions are implemented; their two-tab installed-Chrome verification remains pending. The isolated synthetic rehearsal already deduplicates completion at 0.3 Wh; it is not production accounting. Normal read-only summaries remain scaffold defaults.
+```text
+Estimated electricity = eligible completed exchanges × 0.3 Wh
+LED equivalent minutes = Wh ÷ 10 W × 60
+```
 
-The PRD calls for a local demo mode that is always labeled **Demo**, uses separate or no persistence, and never mixes simulated activity with live totals. It also calls for real-browser checks of supported ChatGPT workflows and honest documentation of unsupported cases.
+Three eligible completed exchanges produce a **0.9 Wh estimate**, equivalent to about **5.4 minutes of a 10 W LED**. Actual consumption varies with model, response length, reasoning, and infrastructure. Interrupted and unsupported activity is excluded and disclosed; unavailable energy is distinct from zero. Posie does not calculate verified energy savings or carbon emissions.
 
 ## Privacy
 
-Sprout should run without a backend, account, API key, analytics by default, remote scripts, or additional LLM calls. Prompts, answers, conversation titles, and account details must not be stored or logged. Normal use is local; source links open only after the user chooses them.
+Normal use is designed to stay local: no backend, account, API key, extra LLM requests, remote scripts, analytics by default, or prompt/answer persistence. Source links open external sites only when selected. The extension requests `storage`, scopes its content script to ChatGPT, and isolates its interface with Shadow DOM.
 
-## Repository
+## Built by
 
-GitHub: [myrarafiq/OpenAIHackathon](https://github.com/myrarafiq/OpenAIHackathon)
+| Builder | Focus |
+| --- | --- |
+| **[Myra Rafiq](https://www.linkedin.com/in/myrarafiq/)** · Builder B | Product experience, companion, interface, guidance, accessibility, and demo |
+| **Sohaila** · Builder A | Extension integration, ChatGPT adapter, runtime, messaging, storage, and accounting |
 
-For the ordered, PR-sized work plan, see [docs/TODO.md](docs/TODO.md).
+Built together for **OpenAI Hackday × VIP at NYU**.
 
-## Shared foundation rehearsal
+## Development and handoff
 
-See [docs/runtime-handoff.md](docs/runtime-handoff.md) for the proposed S2 handoff, implemented S3 demo flow, remaining production work, and Chrome rehearsal instructions. `npm run dev` → `/popup.html?rehearsal` uses an in-memory simulation; the installed extension page with the same query uses a separate background demo ledger. The normal popup is the product summary UI. Neither enables real observation.
+```sh
+npm run check             # Tests, TypeScript, release bundles and manifest checks
+npm run build:validation  # Separate developer adapter validation build
+npm run build:demo        # Isolated presentation extension
+```
 
-## B3 panel and toolbar popup
+Use `npm.cmd` in Windows PowerShell if its execution policy blocks `npm.ps1`. Dependencies and build outputs are not committed. The inline mascot assets currently generate a known bundle-size warning.
 
-The toolbar popup now opens the product summary UI: Today, Session, Settings, and Method. Run `npm run dev` and open `/popup.html` for a clearly labeled demo using the mock client. Installed Chrome uses initial and committed runtime snapshots. Refresh reconnects the subscription. Consent, observation preferences, tips/theme and confirmed data controls use the background API. Live activity accounting and active-tab session lookup remain pending; no active accounting or known-zero claim is made from an enabled preference.
+- [Project context and ownership](AGENTS.md)
+- [Delivery checklist](docs/TODO.md)
+- [Runtime handoff](docs/runtime-handoff.md)
+- [S2 implementation and verification](docs/s2-verification.md)
+- [Adapter validation](docs/adapter-validation.md)
+- [Chrome demonstration](docs/chrome-demo.md)
+- [Mascot design](docs/mascot.md)
 
-The companion panel shares the energy display and grouped activity marks. The runtime exposes counts only, so marks are grouped by status and capped at 12 per group with full text counts; they do not imply chronology or measured differences.
-
-The earlier background rehearsal remains available at `/popup.html?rehearsal`. To use its background transport in Chrome, open the extension popup URL with that query in an extension page. The product popup never mixes this rehearsal’s totals into real summaries.
-
-## Screenshot-ready Chrome demo
-
-Run npm run build:demo and load dist-demo through Chrome's Load unpacked control. Sprout Demo runs beside actual ChatGPT with explicitly simulated 0.9 Wh session / 2.1 Wh daily sample figures and manual demo controls. It captures no activity and writes no data. Follow [the Chrome demo instructions](docs/chrome-demo.md).
+Internal storage keys, message identifiers, asset paths and component names may retain the legacy `sprout` prefix for compatibility. The public project name and default mascot name are **Posie**.

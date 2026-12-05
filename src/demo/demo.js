@@ -42,7 +42,7 @@ import { renderDemoPets } from "./pixel-pets";
 
   function saveAppearance() {
     const appearance = {
-      name: petName.value.trim().slice(0, 16) || "Sprout",
+      name: petName.value.trim().slice(0, 16) || "Posie",
       coat: allowedCoats.has(petColor.value) ? petColor.value : "#f3d7b5",
       accessory: petAccessory.value === "none" ? "none" : "flower",
       position: petPosition
@@ -58,7 +58,7 @@ import { renderDemoPets } from "./pixel-pets";
   try {
     const saved = JSON.parse(localStorage.getItem(appearanceKey) || "null");
     if (saved && typeof saved === "object") {
-      if (typeof saved.name === "string") petName.value = saved.name.slice(0, 16);
+      if (typeof saved.name === "string") petName.value = saved.name === 'Sprout' ? 'Posie' : saved.name.slice(0, 16);
       if (allowedCoats.has(saved.coat)) petColor.value = saved.coat;
       if (saved.accessory === "none" || saved.accessory === "flower") petAccessory.value = saved.accessory;
       if (saved.position && Number.isFinite(saved.position.x) && Number.isFinite(saved.position.y)) petPosition = saved.position;
@@ -76,7 +76,7 @@ import { renderDemoPets } from "./pixel-pets";
       if (value !== undefined) node.textContent = value;
     });
     widget.dataset.status = state.statusTone;
-    renderDemoPets({ name: petName.value.trim() || "Sprout", coat: petColor.value,
+    renderDemoPets({ name: petName.value.trim() || "Posie", coat: petColor.value,
       accessory: petAccessory.value }, state.statusTone);
     document.querySelectorAll("[data-status-text]").forEach((node) => {
       node.textContent = state.status;
