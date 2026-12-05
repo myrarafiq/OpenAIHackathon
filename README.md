@@ -1,113 +1,106 @@
-# Sprout
+<p align="center"><img src="src/assets/sprout-mascot.svg" width="88" alt="Sprout, a little seed companion"></p>
 
-**A little awareness for every big idea.**
+<h1 align="center">Sprout 🌱</h1>
+<p align="center"><strong>A little awareness for every big idea.</strong></p>
+<p align="center">A tiny companion for more mindful AI use.<br>Built for <strong>OpenAI Hackday × VIP at NYU</strong>.</p>
 
-Sprout is a Chrome desktop extension for ChatGPT that makes estimated electricity use visible while you work. A small companion sits beside the composer, tracks eligible text exchanges, and offers an optional, practical sustainability suggestion when it may help.
+## Meet Sprout
 
-Sprout is designed to be calm, useful, and easy to ignore when you need to focus. It supports awareness and deliberate work; it is not a usage limit or a measure of actual data-center consumption.
+The usefulness of an AI answer is easy to see. The resources behind it are harder to notice.
 
-## Project status
+Sprout is a Chrome extension for ChatGPT that brings an approximate electricity figure into your workflow, alongside a small, customizable pixel companion. Open its panel to understand your session, compare the estimate with a 10 W LED, and find an occasional practical idea for more deliberate AI use.
 
-The extension foundation, expressive pixel mascot, draggable Shadow DOM companion, session-panel and toolbar-popup UI, isolated background rehearsal, and developer adapter-validation build are integrated. The adapter has automated baseline/lifecycle checks; live ChatGPT completion signals remain unvalidated. **Production consent controls, event transport, accounting, settings mutations, and subscriptions remain unfinished.** Normal observation is off. See [docs/TODO.md](docs/TODO.md) for completed implementation and pending validation.
+Sprout is curious, quiet, and encouraging. It supports useful work without guilt, quotas, or claims of a planet saved.
 
-## What Sprout aims to provide
+## The experience
 
-- A compact in-page companion and an expanded session panel.
-- Session and daily electricity estimates for supported, completed text exchanges.
-- Clear coverage notes for interrupted, unsupported, or unobservable activity.
-- An extension popup, first-use onboarding, settings, and an accessible methodology view.
-- Optional, locally bundled sustainability guidance, with no extra AI calls.
-- Local persistence, pause/resume controls, and deletion of local activity data.
-- Light and dark themes, keyboard access, and reduced-motion support.
+- **Your little companion:** a draggable pixel mascot with appearance choices and expressive reactions.
+- **Energy at a glance:** session and daily estimates in Wh, with clear coverage notes for activity that cannot be estimated.
+- **A little context:** a simple LED comparison and an accessible methodology view.
+- **One small idea:** deterministic, locally bundled guidance after a completed response, at most once per session. Suggestions wait during typing or streaming and can be dismissed or turned off.
+- **Your control:** local-first design, readable status states, keyboard access, themes, and reduced-motion support.
 
-## Estimates and limitations
+## Try the prototype
 
-The MVP uses a versioned proxy of approximately **0.3 Wh per eligible completed text exchange**, based on a typical GPT-4o query estimate cited by OpenAI Academy from Epoch AI research. Sprout cannot measure actual OpenAI electricity use, hidden reasoning, infrastructure allocation, or the exact workload behind a response. Real consumption varies by model, request, and infrastructure.
-
-The estimate is calculated as:
-
-```text
-estimated Wh = eligible completed exchanges × profile Wh per exchange
-```
-
-Interrupted and unsupported activity is excluded from the numeric estimate and shown as a coverage limitation. An unavailable estimate is not presented as zero. See [AGENTS.md](AGENTS.md) for implementation guardrails; the extension’s methodology view should provide the full source, calculation, and limitations.
-
-## Team
-
-- **Builder A — Sohaila:** extension integration and data, including the manifest/build, ChatGPT adapter, background worker, messaging, storage, sessions, estimation, and event correctness.
-- **Builder B — Myra:** product experience and guidance, including UI, mascot/assets, onboarding, settings, methodology presentation, accessibility, and demo experience.
-
-Shared contracts are maintained by Builder A and reviewed by both builders. Coordinate before changing shared contracts or dependencies.
-
-## Development
-
-Requires Node.js 22.12 or newer and npm. In Windows PowerShell, use `npm.cmd` if the execution policy blocks `npm.ps1`.
+Requires **Node.js 22.12+** and npm. Clone this repository, then run:
 
 ```sh
 npm ci
-npm run check
+npm run dev
 ```
 
-`npm run check` runs transport, adapter lifecycle, and DOM-fixture tests, TypeScript checks, both release bundles, and a manifest/entry-point check. `npm run test`, `npm run typecheck`, and `npm run build` can also run separately. Build output is in `dist/`; it is not committed.
+Open a preview on the local URL printed by Vite:
 
-### Developer adapter validation
+| Preview | Path | What to try |
+| --- | --- | --- |
+| Toolbar popup | `/popup.html` | Today/session views, methodology, mock pause/resume |
+| Guidance & state gallery | `/src/demo/guidance.html` | 17 fixtures, completion-triggered tips, typing/streaming suppression, errors, themes, reduced motion |
+| Companion design | `/src/demo/index.html` | Character, panel layout, appearance and drag controls |
+| Mascot gallery | `/src/demo/mascot.html` | Character moods and reactions |
+| Background rehearsal | `/popup.html?rehearsal` | Synthetic start/complete/replay/reset; one completion remains 0.3 Wh |
 
-Run `npm run build:validation` to produce a separate `dist-validation/` extension named **Sprout — Adapter validation**. Temporarily disable other Sprout builds, load this folder through Chrome's **Load unpacked** control, and reload ChatGPT. Expand **Developer adapter check — off** and click **Start validation** only when ready to test. The panel provides stop, retry, structural snapshots, and the latest 100 metadata log entries. It keeps no activity history, changes no normal settings, and produces no energy estimates. Reload resets it to off.
+**Preview data is simulated and labeled Demo.** The guidance preview keeps its own in-memory preference/history store and never writes into real extension activity.
 
-Follow the [validation instructions and live checklist](docs/adapter-validation.md). The validation popup also links to a **Demo — synthetic adapter check** page for testing controls without sending prompts. Normal builds exclude the validation panel and fixture. Both builds check that content scripts do not require Node globals, including the React `process.env` issue discovered during UI integration review.
+### Load the Chrome extension
 
-### Load the foundation in Chrome
+```sh
+npm run build
+```
 
-1. Run `npm run build`.
-2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select this repository's `dist` folder.
-3. Open the Sprout toolbar popup to see Today, Session, Settings, and Method. It uses the read-only runtime client; observation remains off. Open the extension popup URL with `?rehearsal` for the separate labeled background demo.
-4. Open or reload `https://chatgpt.com/`. The fixed Sprout companion should appear above the composer area. In DevTools Elements, locate `#sprout-extension-root` and its isolated shadow root.
-5. After rebuilding, click **Reload** on the extension card, then reload ChatGPT. Inspect the extension card and service worker console for errors.
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Choose **Load unpacked** and select this repository’s `dist` folder.
+3. Open ChatGPT at `https://chatgpt.com/` and open the Sprout toolbar popup.
+4. After rebuilding, reload the extension and the ChatGPT tab.
 
-Only the `storage` permission is requested. The content script is restricted to `https://chatgpt.com/*`; there are no remote scripts, network requests, or prompt/answer reads. Chrome installation and real-browser behavior still require manual checks. See [adapter validation](docs/adapter-validation.md) for current evidence, integration boundaries, and the pending live checklist.
+### What works today
 
-### Builder B handoff
+The repository contains the companion, popup, session presentation, methodology, guidance engine, fixture gallery, isolated background rehearsal, conservative ChatGPT adapter, and developer validation tooling.
 
-- Import `PlatformClient` and the PRD data types from `src/contracts/`.
-- Use `createMockClient` from `src/platform/mock-client.ts` in fixture-driven UI work. It accepts summary/settings overrides, returns isolated copies, always sets `demo: true`, and never touches storage.
-- Use `createChromeClient` from `src/platform/chrome-client.ts` in the extension. Both clients currently expose `getSummary()` and `getSettings()`.
-- For example: `createMockClient({ summary: { observationStatus: 'unavailable' } })`.
-- `popup.html` opens the product popup in `src/ui/Popup.tsx`. The isolated rehearsal remains available with `?rehearsal`; validation builds also expose the synthetic adapter fixture.
-- `src/adapter/content.ts` creates `#sprout-extension-root` with an open shadow root and mounts the current companion UI there. Pet appearance preferences use a separate namespaced key in extension local storage and sync across ChatGPT tabs.
-- Activity/settings mutations, update subscriptions, consent, and real accounting are deliberately pending. Review the initial contracts together before building those integrations; subsequent contract changes should be additive.
+**Production activity transport, accounting, onboarding, and parts of settings/runtime integration are still under development.** The normal runtime currently provides read-only summaries. Pause/resume and subscriptions have a capability-aware UI bridge and working mocks; live controls remain unavailable until the background implements and advertises them. The adapter keeps its text profile unvalidated. A demo is not evidence of live electricity measurement.
 
-### Local preview
+The guidance history service stores local preference, tip ID, opaque session ID, dismissal flag and timestamp; it has no prompt or answer content. Real guidance requires an observed new completion from the production summary/attempt feed, so a read-only default summary does not produce suggestions.
 
-Run `npm run dev` and open the printed local URL followed by `/popup.html`. Outside the extension it explicitly shows **Demo — mock transport** and uses no extension storage. The standalone fixture preview is at [`src/demo/index.html`](src/demo/index.html); its pet customizations are saved locally in that preview origin. Neither preview is a live ChatGPT integration. The dev server is not loaded by the installed extension.
+## About the numbers
 
-### Builder A milestone
+Sprout estimates electricity; it cannot measure OpenAI’s actual server consumption.
 
-The baseline/lifecycle adapter and isolated developer validation mode are implemented. Next validate the installed extension against ChatGPT and implement consent-gated activity/status transport, authoritative production accounting, and settings/subscriptions. The isolated synthetic rehearsal already deduplicates completion at 0.3 Wh; it is not production accounting. Normal read-only summaries remain scaffold defaults.
+The initial prototype uses a coarse **0.3 Wh per eligible completed text exchange** proxy for typical GPT-4o activity, based on [Epoch AI’s February 2025 analysis](https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use), cited by [OpenAI Academy](https://academy.openai.com/en/public/clubs/higher-education-05x4z/resources/environmental-impact-of-ai).
 
-The PRD calls for a local demo mode that is always labeled **Demo**, uses separate or no persistence, and never mixes simulated activity with live totals. It also calls for real-browser checks of supported ChatGPT workflows and honest documentation of unsupported cases.
+```text
+Estimated electricity = eligible completed exchanges × 0.3 Wh
+LED equivalent minutes = Wh ÷ 10 W × 60
+```
 
-## Privacy
+For example, three eligible completed exchanges produce a **0.9 Wh estimate**, equivalent to about **5.4 minutes of a 10 W LED**. Real usage varies with model, response length, reasoning and infrastructure. Interrupted and unsupported activity is excluded and disclosed; an unavailable estimate is distinct from zero. Electricity is not carbon emissions, and Sprout does not claim verified savings.
 
-Sprout should run without a backend, account, API key, analytics by default, remote scripts, or additional LLM calls. Prompts, answers, conversation titles, and account details must not be stored or logged. Normal use is local; source links open only after the user chooses them.
+## Privacy and design
 
-## Repository
+Normal use is designed to stay local: no backend, account, API key, extra LLM requests, analytics by default, or prompt/answer persistence. Source links open external sites only when selected. The extension requests `storage` and limits its content script to ChatGPT. In-page UI is isolated with Shadow DOM.
 
-GitHub: [myrarafiq/OpenAIHackathon](https://github.com/myrarafiq/OpenAIHackathon)
+Sprout aligns with **SDG 12: Responsible Consumption and Production**, with supporting education goals under **SDG 13: Climate Action**.
 
-For the ordered, PR-sized work plan, see [docs/TODO.md](docs/TODO.md).
+## Built by
 
-## Shared foundation rehearsal
+| Builder | Focus |
+| --- | --- |
+| **[Myra Rafiq](https://www.linkedin.com/in/myrarafiq/)** · Builder B | Product experience, companion, interface, guidance, accessibility and demo |
+| **Sohaila** · Builder A | Extension integration, ChatGPT adapter, runtime, messaging, storage and accounting |
 
-See [docs/runtime-handoff.md](docs/runtime-handoff.md) for the proposed S2 handoff, implemented S3 demo flow, remaining production work, and Chrome rehearsal instructions. `npm run dev` → `/popup.html?rehearsal` uses an in-memory simulation; the installed extension page with the same query uses a separate background demo ledger. The normal popup is the product summary UI. Neither enables real observation.
+Built together for **OpenAI Hackday × VIP at NYU**.
 
-## B3 panel and toolbar popup
+## Development & handoff
 
-The toolbar popup now opens the product summary UI: Today, Session, Settings, and Method. Run `npm run dev` and open `/popup.html` for a clearly labeled demo using the mock client. Installed Chrome uses the read-only runtime client. Refresh totals requests a fresh snapshot; live updates, active-tab session lookup, and observation mutations await Builder A’s runtime APIs. Pause is visibly unavailable with an explanation. Settings currently displays stored values.
+```sh
+npm run check             # Tests, TypeScript, release bundles and manifest checks
+npm run build:validation  # Separate developer adapter validation build
+```
 
-The companion panel shares the energy display and grouped activity marks. The runtime exposes counts only, so marks are grouped by status and capped at 12 per group with full text counts; they do not imply chronology or measured differences.
+Use `npm.cmd` in Windows PowerShell if its execution policy blocks `npm.ps1`. Build output and dependencies are not committed. Current inline sprite assets generate a known bundle-size warning.
 
-The earlier background rehearsal remains available at `/popup.html?rehearsal`. To use its background transport in Chrome, open the extension popup URL with that query in an extension page. The product popup never mixes this rehearsal’s totals into real summaries.
-
-## B3 runtime connection
-
-See [the runtime integration handoff](docs/b3-runtime-integration.md) for the proposed optional API, current production limitations and pending installed-Chrome checklist. The popup preview now supports mock Pause/Resume and a demo session switch with an explicit regeneration record. Production controls remain unavailable until the background advertises support.
+- [Project context and ownership](AGENTS.md)
+- [Ordered delivery checklist](docs/TODO.md)
+- [Guidance behavior, persistence and fixture checks](docs/guidance.md)
+- [Runtime integration contract and remaining work](docs/b3-runtime-integration.md)
+- [Shared handoff and background rehearsal](docs/runtime-handoff.md)
+- [Adapter validation](docs/adapter-validation.md)
+- [Mascot design](docs/mascot.md)
