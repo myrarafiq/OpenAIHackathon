@@ -15,7 +15,7 @@ describe('rehearsal sender boundary', () => {
     });
     registerRehearsalTransport();
     const request = (action: string) => ({ type: 'REHEARSAL', action, requestId: 'test-1' });
-    const sender = { id: 'sprout-test', url: 'chrome-extension://sprout-test/popup.html' };
+    const sender = { id: 'sprout-test', url: 'chrome-extension://sprout-test/popup.html?rehearsal' };
     expect(listener(request('start'), { ...sender, tab: { id: 1 } as chrome.tabs.Tab }, vi.fn())).toBe(false);
     expect(listener(request('start'), { ...sender, id: 'foreign' }, vi.fn())).toBe(false);
     const send = (action: string) => new Promise<unknown>(resolve => {

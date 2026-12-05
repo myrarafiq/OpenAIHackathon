@@ -93,3 +93,11 @@ For the ordered, PR-sized work plan, see [docs/TODO.md](docs/TODO.md).
 ## Shared foundation rehearsal
 
 See [docs/runtime-handoff.md](docs/runtime-handoff.md) for the proposed S2 handoff, implemented S3 demo flow, remaining production work, and Chrome rehearsal instructions. `npm run dev` → `/popup.html` uses an in-memory simulation; the installed popup uses a separate background demo ledger. Neither enables real observation.
+
+## B3 panel and toolbar popup
+
+The toolbar popup now opens the product summary UI: Today, Session, Settings, and Method. Run `npm run dev` and open `/popup.html` for a clearly labeled demo using the mock client. Installed Chrome uses the read-only runtime client. Refresh totals requests a fresh snapshot; live updates, active-tab session lookup, and observation mutations await Builder A’s runtime APIs. Pause is visibly unavailable with an explanation. Settings currently displays stored values.
+
+The companion panel shares the energy display and grouped activity marks. The runtime exposes counts only, so marks are grouped by status and capped at 12 per group with full text counts; they do not imply chronology or measured differences.
+
+The earlier background rehearsal remains available at `/popup.html?rehearsal`. To use its background transport in Chrome, open the extension popup URL with that query in an extension page. The product popup never mixes this rehearsal’s totals into real summaries.

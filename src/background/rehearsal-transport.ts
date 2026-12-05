@@ -9,7 +9,9 @@ export function registerRehearsalTransport() {
   chrome.runtime.onMessage.addListener((message: unknown, sender, reply) => {
     if (!isRehearsalRequest(message)) return false;
     // Only the packaged extension rehearsal page may mutate this isolated ledger.
-    if (sender.id !== chrome.runtime.id || sender.tab || sender.url !== chrome.runtime.getURL('popup.html')) return false;
+    const rehearsalPage = chrome.runtime.getURL('popup.html');
+    if (sender.id !== chrome.runtime.id || sender.tab
+      || (sender.url !== rehearsalPage && sender.url !== `${rehearsalPage}?rehearsal`)) return false;
     const operation = queue.then(async () => {
       const stored = await chrome.storage.session.get(key);
       const state = (stored[key] as RehearsalState | undefined) ?? emptyRehearsal();
