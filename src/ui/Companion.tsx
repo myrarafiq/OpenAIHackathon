@@ -1,0 +1,119 @@
+import { useEffect, useRef, useState } from 'react';
+import type { PlatformClient, SessionSummary, SproutSettings } from '../contracts';
+import { DEFAULT_PET_PREFERENCES, getPetPreferences, setPetPreferences, subscribePetPreferences, type PetPreferences } from '../platform/pet-preferences';
+import { Pet } from './Pet';
+import styles from './companion.css?inline';
+
+const coats: { value: PetPreferences['coat']; label: string }[] = [
+  { value: 'honey', label: 'Honey cream' }, { value: 'berry', label: 'Berry milk' },
+  { value: 'lilac', label: 'Lilac cloud' }, { value: 'moss', label: 'Moss pudding' },
+];
+
+function displayWh(value: number | null): string {
+  return value === null ? '—' : new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value);
+}
+
+type CompanionProps = { client: PlatformClient };
+
+export function Companion({ client }: CompanionProps) {
+  const [summary, setSummary] = useState<SessionSummary | null>(null);
+  const [settings, setSettings] = useState<SproutSettings | null>(null);
+  const [preferences, setPreferences] = useState(DEFAULT_PET_PREFERENCES);
+  const [open, setOpen] = useState(false);
+  const widgetRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([client.getSummary(), client.getSettings(), getPetPreferences()]).then(([nextSummary, nextSettings, pet]) => {
+      if (!active) return;
+      setSummary(nextSummary); setSettings(nextSettings); setPreferences(pet);
+    }).catch(() => {
+      if (active) setSummary(current => current ?? {
+        sessionId: null, observationStatus: 'unavailable', generationStatus: 'idle',
+        session: { estimatedWh: null, eligibleCompletedAttempts: 0, interruptedAttempts: 0, unsupportedAttempts: 0, unknownAttempts: 0, coverage: 'none' },
+        today: { estimatedWh: null, eligibleCompletedAttempts: 0, interruptedAttempts: 0, unsupportedAttempts: 0, unknownAttempts: 0, coverage: 'none' },
+        activeProfileId: '', activeProfileVersion: '', demo: false,
+      });
+    });
+    const unsubscribe = subscribePetPreferences(next => { if (active) setPreferences(next); });
+    return () => { active = false; unsubscribe(); };
+  }, [client]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setOpen(false); widgetRef.current?.focus(); }
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [open]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const visibility = () => root.dataset.hidden = String(document.hidden);
+    document.addEventListener('visibilitychange', visibility);
+    return () => document.removeEventListener('visibilitychange', visibility);
+  }, []);
+
+  const status = summary?.observationStatus ?? 'paused';
+  const value = summary?.session.estimatedWh ?? null;
+  const approximateMinutes = value === null ? null : value / 10 * 60;
+  const statusLabel = status === 'active'
+    ? summary?.generationStatus === 'generating' ? 'Thinking along…' : 'Session estimate'
+    : status === 'paused' ? 'Ready when you are' : status === 'unsupported' ? 'Can’t observe this chat' : 'Connection unavailable';
+  const activity = summary?.session.eligibleCompletedAttempts ?? 0;
+  const isDark = settings?.theme === 'dark' || (settings?.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const hasCoverageGap = !!summary && (summary.session.coverage !== 'complete'
+    || summary.session.interruptedAttempts > 0 || summary.session.unsupportedAttempts > 0 || summary.session.unknownAttempts > 0);
+  const coverage = summary?.session.unsupportedAttempts
+    ? 'This session includes activity Sprout can’t estimate yet.'
+    : summary?.session.interruptedAttempts
+      ? `${summary.session.interruptedAttempts} interrupted response${summary.session.interruptedAttempts === 1 ? '' : 's'} aren’t included in this total.`
+      : summary?.session.unknownAttempts ? 'Some activity could not be classified and is not included.' : '';
+
+  async function updatePet(change: Partial<PetPreferences>) {
+    const next = await setPetPreferences({ ...preferences, ...change });
+    setPreferences(next);
+  }
+
+  const todayWh = summary?.today.estimatedWh;
+  return <div className="companion-root" data-theme={isDark ? 'dark' : 'light'} ref={rootRef}>
+    {open && <section id="companion-panel" className="companion-panel" aria-labelledby="companion-title">
+      <header className="companion-head">
+        <div className="companion-identity"><Pet preferences={preferences} status={summary?.generationStatus === 'generating' ? 'thinking' : status === 'paused' ? 'paused' : 'idle'} />
+          <div><h2 id="companion-title">{preferences.name} says hi!</h2><p><span className="companion-dot" aria-hidden="true" />{statusLabel}</p></div>
+        </div>
+        <button className="companion-close" type="button" aria-label="Close companion panel" onClick={() => { setOpen(false); widgetRef.current?.focus(); }}>×</button>
+      </header>
+      <section className="companion-energy" aria-label="Session electricity estimate">
+        <div className="companion-eyebrow">THIS SESSION</div>
+        <div className="companion-value" aria-live="polite">{displayWh(value)}<small>Wh</small></div>
+        <p className="companion-equivalent">{approximateMinutes === null ? 'No estimate available for this activity' : `About ${displayWh(approximateMinutes)} minutes of a 10 W LED`}</p>
+        <p className="companion-equivalent">{activity ? `${activity} completed exchange${activity === 1 ? '' : 's'}` : 'No completed exchanges yet'}</p>
+      </section>
+      {hasCoverageGap && <p className="companion-coverage" role="status">{coverage || 'Some activity is not included in this estimate.'}</p>}
+      {settings?.enabled === false && <p className="companion-coverage" role="status">Observation is off. Enable it in Sprout settings when you’re ready.</p>}
+      <details className="companion-details">
+        <summary>Make your pet yours ♡</summary>
+        <div className="companion-form">
+          <label htmlFor="sprout-pet-name">Pet name</label>
+          <input id="sprout-pet-name" maxLength={16} value={preferences.name} onChange={event => void updatePet({ name: event.target.value })} />
+          <label htmlFor="sprout-pet-coat">Coat color</label>
+          <select id="sprout-pet-coat" value={preferences.coat} onChange={event => void updatePet({ coat: event.target.value as PetPreferences['coat'] })}>{coats.map(coat => <option key={coat.value} value={coat.value}>{coat.label}</option>)}</select>
+          <label htmlFor="sprout-pet-accessory">Accessory</label>
+          <select id="sprout-pet-accessory" value={preferences.accessory} onChange={event => void updatePet({ accessory: event.target.value as PetPreferences['accessory'] })}><option value="flower">Daisy</option><option value="none">No accessory</option></select>
+          <p className="companion-note">Your pet’s look is saved on this device and shared across ChatGPT tabs.</p>
+        </div>
+      </details>
+      <footer className="companion-foot"><span>Today <strong>{todayWh === null || todayWh === undefined ? '—' : `${displayWh(todayWh)} Wh`}</strong></span><span>Energy figures are estimates</span></footer>
+    </section>}
+    <button ref={widgetRef} className="companion-widget" type="button" aria-label={`Open ${preferences.name} companion panel`} aria-controls="companion-panel" aria-expanded={open} onClick={() => setOpen(value => !value)}>
+      <Pet preferences={preferences} className="widget-pet" status={summary?.generationStatus === 'generating' ? 'thinking' : status === 'paused' ? 'paused' : 'idle'} />
+      <span className="companion-reading"><strong>{preferences.name}</strong><span aria-hidden="true">·</span><strong>{displayWh(value)} Wh</strong></span><span className="companion-chevron" aria-hidden="true">⌃</span>
+    </button>
+  </div>;
+}
+
+export function companionStyles(): string { return styles; }

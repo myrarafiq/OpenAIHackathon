@@ -7,6 +7,41 @@
   const tipCard = document.querySelector("#tip-card");
   const coverageNote = document.querySelector("#coverage-note");
   const trail = document.querySelector("#session-trail");
+  const petName = document.querySelector("#pet-name");
+  const petColor = document.querySelector("#pet-color");
+  const petAccessory = document.querySelector("#pet-accessory-choice");
+  const petFaces = [...document.querySelectorAll(".pet-face")];
+  const appearanceKey = "sprout-demo-pet-appearance-v1";
+  const allowedCoats = new Set([...petColor.options].map(option => option.value));
+
+  function saveAppearance() {
+    const appearance = {
+      name: petName.value.trim().slice(0, 16) || "Sprout",
+      coat: allowedCoats.has(petColor.value) ? petColor.value : "#f3d7b5",
+      accessory: petAccessory.value === "none" ? "none" : "flower"
+    };
+    petName.value = appearance.name;
+    document.querySelector("#pet-name-display").textContent = appearance.name;
+    document.querySelectorAll("[data-name-widget]").forEach(node => node.textContent = appearance.name);
+    document.querySelector("#sprout-widget").setAttribute("aria-label", `Toggle ${appearance.name} panel`);
+    petFaces.forEach(face => {
+      face.style.setProperty("--pet-coat", appearance.coat);
+      face.querySelector(".pet-accessory").dataset.accessory = appearance.accessory;
+    });
+    try { localStorage.setItem(appearanceKey, JSON.stringify(appearance)); } catch { /* Preview remains usable when storage is unavailable. */ }
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(appearanceKey) || "null");
+    if (saved && typeof saved === "object") {
+      if (typeof saved.name === "string") petName.value = saved.name.slice(0, 16);
+      if (allowedCoats.has(saved.coat)) petColor.value = saved.coat;
+      if (saved.accessory === "none" || saved.accessory === "flower") petAccessory.value = saved.accessory;
+    }
+  } catch { /* Use the friendly defaults for malformed or unavailable storage. */ }
+  [petName, petColor, petAccessory].forEach(control => {
+    control.addEventListener(control === petName ? "input" : "change", saveAppearance);
+  });
 
   function renderFixture() {
     const state = window.SPROUT_FIXTURES[fixturePicker.value];
@@ -62,5 +97,22 @@
       widget.focus();
     }
   });
+  document.addEventListener("pointermove", (event) => {
+    petFaces.forEach(face => {
+      const box = face.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width * 64;
+      const y = (event.clientY - box.top) / box.height * 64;
+      face.querySelectorAll(".pet-pupil").forEach(pupil => {
+        const baseX = Number(pupil.dataset.baseX);
+        const baseY = Number(pupil.dataset.baseY);
+        const angle = Math.atan2(y - baseY, x - baseX);
+        const distance = Math.min(1.8, Math.hypot(x - baseX, y - baseY) / 8);
+        pupil.setAttribute("cx", String(baseX + Math.cos(angle) * distance));
+        pupil.setAttribute("cy", String(baseY + Math.sin(angle) * distance));
+      });
+    });
+  }, { passive: true });
+  document.addEventListener("visibilitychange", () => document.body.classList.toggle("page-hidden", document.hidden));
+  saveAppearance();
   renderFixture();
 })();

@@ -1,4 +1,7 @@
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { createChromeClient } from '../platform/chrome-client';
+import { Companion, companionStyles } from '../ui/Companion';
 
 // Bootstrap only. No ChatGPT selectors, DOM observation or activity recording
 // until the adapter has an explicit baseline and validated completion signals.
@@ -8,10 +11,14 @@ async function bootstrap() {
   await client.getSettings();
   const host = document.createElement('div');
   host.id = 'sprout-extension-root';
-  host.attachShadow({ mode: 'open' });
-  // Empty host reserves an isolated mount point for Builder B, with no layout
-  // footprint or controls covering ChatGPT. Observation is disabled.
+  const shadow = host.attachShadow({ mode: 'open' });
+  const styles = document.createElement('style');
+  styles.textContent = companionStyles();
+  shadow.append(styles);
+  const mount = document.createElement('div');
+  shadow.append(mount);
   document.body.append(host);
+  createRoot(mount).render(createElement(Companion, { client }));
 }
 
 void bootstrap().catch(() => {

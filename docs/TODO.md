@@ -1,0 +1,41 @@
+# Sprout delivery checklist
+
+Work through the P0 items in order. Aim for one focused pull request per numbered item; mark an item complete after its PR is merged. Keep Builder A and Builder B work independent except for the named integration checkpoints. P1 starts after P0 is stable.
+
+## Shared foundation
+
+- [x] **S1 — Scaffold extension foundation** (merged to `main`, PR #1): Manifest V3, Vite/React, typed transport boundary, mock client, and empty Shadow DOM mount point.
+- [ ] **S2 — Agree on UI/runtime handoff**: confirm the summary/settings contract and decide how consent, settings mutations, subscriptions, pet preferences, and in-page mounting flow across the background worker and UI.
+- [ ] **S3 — Connect and rehearse the first vertical slice**: synthetic completed event → background accounting → summary → visible companion update; verify once, with no duplicate estimate.
+
+## Builder A — Sohaila (extension integration and data)
+
+- [ ] **A1 — Validate the ChatGPT adapter**: establish an initial baseline; detect a new user turn and assistant completion; handle regeneration, stop, navigation, reload, multiple tabs, and adapter failure; never backfill existing turns.
+- [ ] **A2 — Add consent-gated event transport**: submit validated, content-free lifecycle events only after explicit enablement; preserve privacy and idempotency.
+- [ ] **A3 — Implement authoritative accounting and local persistence**: profiles, 0.3 Wh default proxy, exactly-once completion, per-tab sessions, local-day totals, 30-day retention, recovery after worker restart, and serialized writes.
+- [ ] **A4 — Implement settings and data controls**: enable/pause/resume, tips/theme, delete/reset data, and the UI settings messages; include local pet appearance preferences so customization follows the user across supported tabs and navigation.
+- [ ] **A5 — Add lifecycle, accounting, storage, and validation tests**: duplicates, out-of-order events, stale attempts, concurrent tabs, timezone/day boundaries, pause/delete, and unsupported coverage.
+- [ ] **A6 — Validate the unpacked extension in Chrome**: live supported workflows, permissions, storage contents, failure state, and no unexpected network requests; document what is and is not supported.
+
+## Builder B — Myra (product experience and guidance)
+
+- [ ] **B1 — Build the kawaii Sprout companion and visual foundation** (current branch): cohesive kawaii design tokens; expressive local vector pet with eye tracking and blink; fixed compact companion and expanded panel; interactive UI fixtures. Keep the character calm and nonjudgmental.
+- [ ] **B2 — Finalize pet customization persistence integration**: the name/color/accessory UI and cross-tab local preference storage are prototyped on this branch; coordinate the storage path with Builder A, then add any settings controls, keyboard polish, and integration details needed so the same pet follows users across ChatGPT tabs and page navigation. Keep it docked inside the viewport and out of the composer’s way.
+- [ ] **B3 — Build the session panel and toolbar popup**: energy estimate, simple 10 W LED comparison, attempt trail, visible coverage, today/session totals, status states, pause/settings/method links.
+- [ ] **B4 — Build onboarding, settings, and methodology**: two-step enablement, local-privacy expectations, theme and tips controls, deletion confirmation, benchmark source/limitations, and electricity/carbon distinction.
+- [ ] **B5 — Add deterministic guidance and full fixture coverage**: one optional tip per session; never show during typing/streaming; ready, generating, completed, regenerating, interrupted, unsupported, paused, unavailable, error, theme, and reduced-motion fixtures.
+- [ ] **B6 — Integrate the companion into the Shadow DOM mount**: focus behavior, no duplicate mount, safe position/fallback, visible failure state, and coordination with Builder A’s adapter bootstrap.
+- [ ] **B7 — Finish accessible demo and study materials**: separate clearly labeled demo data, reliable reset, three-minute demo flow, `docs/evaluation.md`, and honest user-study observations if collected.
+
+## P0 stabilization (both builders)
+
+- [ ] **P0-1 — End-to-end review**: exercise the acceptance checklist in the PRD, fix material defects, document supported/unsupported workflows and known limitations.
+- [ ] **P0-2 — Release handoff**: reproducible install/build steps, unpacked extension, screenshots, and demo rehearsal.
+
+## P1 (after P0 is stable)
+
+- [ ] Seven-day local history, optional session reflection, JSON export, manually reusable phrasing suggestions, rotating education cards, and adjustable persisted widget position.
+
+## Updating this list
+
+Keep task order and ownership current. Add a short PR link or merged commit beside completed items. If implementation reveals a dependency, update the relevant task before starting the next item.
