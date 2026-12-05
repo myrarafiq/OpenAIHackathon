@@ -1,4 +1,4 @@
-<p align="center"><img src="src/assets/sprout-mascot.svg" width="88" alt="Posie, your little energy companion"></p>
+<p align="center"><img src="src/assets/posie-readme.png" width="180" alt="Posie, your little energy companion"></p>
 <h1 align="center">Meet Posie 🌱</h1>
 <p align="center"><strong>A little awareness for every big idea.</strong><br>A small companion for more mindful AI use.<br>Built for <strong>OpenAI Hackday × VIP at NYU</strong>.</p>
 
@@ -91,8 +91,8 @@ Normal use is designed to stay local: no backend, account, API key, extra LLM re
 
 | Builder | Focus |
 | --- | --- |
-| **[Myra Rafiq](https://www.linkedin.com/in/myrarafiq/)** · Builder B | Product experience, companion, interface, guidance, accessibility, and demo |
 | **Sohaila** · Builder A | Extension integration, ChatGPT adapter, runtime, messaging, storage, and accounting |
+| **[Myra Rafiq](https://www.linkedin.com/in/myrarafiq/)** · Builder B | Product experience, companion, interface, guidance, accessibility, and demo |
 
 Built together for **OpenAI Hackday × VIP at NYU**.
 
