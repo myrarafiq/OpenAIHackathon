@@ -196,7 +196,7 @@ export function Companion({ client,initialOpen=false,closeOnOutside=true,session
       {view === 'settings' && <SettingsView settings={settings} client={client}/>}
       {view === 'method' && <MethodView summary={summary}/>}
       <div className="surface-nav"><ObservationControl client={client} settings={settings} demo={summary?.demo && !presentationBuild} onSetup={()=>setView('settings')}/></div>
-      <p id="companion-pause-note" className="companion-note">{presentationBuild ? 'Illustrative estimate · sample activity + observed sends × 0.3 Wh. Completion is not verified.' : summary?.demo ? 'Simulated figures. Your real chats are not counted.' : 'Observation preferences sync across tabs. Live accounting is unavailable.'}</p>
+      <p id="companion-pause-note" className="companion-note">{presentationBuild ? 'Illustrative estimate · submitted requests × 0.3 Wh. Completion is not verified. Build 2.' : summary?.demo ? 'Simulated figures. Your real chats are not counted.' : 'Observation preferences sync across tabs. Live accounting is unavailable.'}</p>
       {view==='session' && sessionActions && <details className="companion-details"><summary>Session controls</summary>{sessionActions}</details>}
       {error && <p role="alert">Connection unavailable. Previous totals are retained. <button onClick={refresh}>Try again</button></p>}
       {petError && <p role="alert">{petError}</p>}

@@ -16,7 +16,7 @@ export function mountLiveChromeDemo(shadow:ShadowRoot) {
     const now=Date.now();
     client.setDemoSnapshot({...current,summary:{...current.summary,
       session:{...current.summary.session,eligibleCompletedAttempts:count,estimatedWh:count*.3},
-      today:{...current.summary.today,eligibleCompletedAttempts:count+4,estimatedWh:(count+4)*.3}},
+      today:{...current.summary.today,eligibleCompletedAttempts:count,estimatedWh:count*.3}},
       attempts:[...(current.attempts??[]),{attemptId:crypto.randomUUID(),sessionId:'demo-showcase',tabSessionId:'demo-tab',startedAt:now,completedAt:now,status:'completed',workload:'text',explicitRegeneration:false,estimatedWh:.3}]});
   };
   let pending=Promise.resolve();
