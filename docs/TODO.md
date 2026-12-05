@@ -64,3 +64,5 @@ Keep completed implementation separate from pending integration and real-browser
 - [x] Merge PR #5 UI preparation with S2: retain capability-aware scoped adapters, optional chronological attempt records and regeneration flags; keep authoritative snapshot subscriptions and background-owned preferences.
 - [x] Add a separate Posie Demo Chrome build with visible simulation labels, sample energy/attempt trail, manual exchange/reset controls, and automatic panel opening. See [Chrome demo](chrome-demo.md).
 - [ ] Capture the installed Posie Demo on the actual ChatGPT page in Chrome. Do not mark local preview screenshots as an installed-extension check.
+
+- [x] **Deadline demo safety** (`feature/demo-send-safety`): exclude companion events and unrelated keyboard input from send counts; serialize reset with accepted sends and recover after update failures. Automated regression checks added.
