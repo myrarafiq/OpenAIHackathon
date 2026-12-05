@@ -41,7 +41,9 @@ Shared contracts are maintained by Builder A and reviewed by both builders. Coor
 
 ## Development
 
-Implementation has not been scaffolded yet, so there are no install, development, test, or build commands at this stage. Once the stack and scripts are added, document the reproducible commands here. The intended defaults, if no suitable stack exists already, are TypeScript, React, Vite, and Chrome Manifest V3.
+The first UI foundation is a standalone, fixture-driven preview. Open [`src/demo/index.html`](src/demo/index.html) in a browser to review the companion and panel hierarchy; choose another fixture state or switch themes from the preview controls. This is a visual fixture, not a live extension or ChatGPT integration.
+
+The extension has not been scaffolded yet, so there are no install, development, test, or build commands at this stage. Once the stack and scripts are added, document the reproducible commands here. The intended defaults, if no suitable stack exists already, are TypeScript, React, Vite, and Chrome Manifest V3.
 
 The PRD calls for a local demo mode that is always labeled **Demo**, uses separate or no persistence, and never mixes simulated activity with live totals. It also calls for real-browser checks of supported ChatGPT workflows and honest documentation of unsupported cases.
 
