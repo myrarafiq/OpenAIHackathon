@@ -32,9 +32,5 @@ export function Pet({ preferences, className = '', status = 'idle' }: PetProps) 
     onPointerEnter={greetPointer}>
     <style>{styles}</style>
     <SproutMascot mood={mood} label={`${preferences.name}, your little Sprout companion`} />
-    {preferences.accessory === 'flower' && <svg className="sprout-pixel-daisy" viewBox="0 0 16 16" aria-hidden="true" focusable="false" shapeRendering="crispEdges">
-      <path fill="#fff9e8" stroke="#566b3d" strokeWidth="1" d="M6 1h4v4h4v5h-4v4H6v-4H2V5h4z" />
-      <path fill="#efc362" d="M6 5h4v5H6z" />
-    </svg>}
   </span>;
 }

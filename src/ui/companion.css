@@ -1,11 +1,11 @@
-:host { all: initial; color-scheme: light dark; }
+﻿:host { all: initial; color-scheme: light dark; }
 .companion-root, .companion-root * { box-sizing: border-box; }
 .companion-root {
   --page: #f7f7f0; --surface: #fff; --text: #243a2d; --muted: #58665a;
   --accent: #4f7449; --soft: #e7eedc; --attention: #8a5a25; --border: #dde3d6;
   color: var(--text); font: 13px/1.45 ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
-  color-scheme: light; position: fixed; left: calc(90vw - 44px); top: calc(76vh - 44px);
-  right: auto; bottom: auto; width: 88px; height: 88px; z-index: 2147483000; pointer-events: none;
+  color-scheme: light; position: fixed; left: calc(90vw - 56px); top: calc(76vh - 56px);
+  right: auto; bottom: auto; width: 112px; height: 112px; z-index: 2147483000; pointer-events: none;
 }
 .companion-root[data-theme="dark"] { --page: #1d2521; --surface: #26312a; --text: #f1f5ed; --muted: #bcc9ba; --accent: #a8c98c; --soft: #344731; --attention: #e7bb77; --border: #455345; color-scheme: dark; }
 .companion-root button, .companion-root input, .companion-root select { font: inherit; }
@@ -33,7 +33,7 @@
 .companion-note { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 9px; }
 .companion-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; color: var(--muted); font-size: 10px; }
 .companion-foot strong { margin-left: 3px; color: var(--text); }
-.companion-widget { position: relative; display: grid; place-items: center; width: 88px; height: 88px; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; cursor: grab; pointer-events: auto; touch-action: none; user-select: none; }
+.companion-widget { position: relative; display: grid; place-items: center; width: 112px; height: 112px; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; cursor: grab; pointer-events: auto; touch-action: none; user-select: none; }
 .companion-widget:active { cursor: grabbing; }
 .companion-reading { position: absolute; right: -22px; bottom: -2px; padding: 4px 7px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); white-space: nowrap; font-size: 10px; box-shadow: 0 3px 9px rgb(36 58 45 / 12%); pointer-events: none; }
 .companion-reading strong { font-size: 10px; font-variant-numeric: tabular-nums; }

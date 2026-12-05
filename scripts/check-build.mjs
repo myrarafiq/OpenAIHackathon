@@ -24,7 +24,8 @@ if (output.endsWith('dist-validation')) {
   assert.ok(!content.includes('Start validation'), 'Release must exclude validation controls.');
 }
 if(output.endsWith('dist-demo')) {
-  assert.match(manifest.name,/Demo/);
-  assert.ok(content.includes('Simulated figures') && content.includes('sprout-demo-controls'), 'Chrome demo must visibly disclose simulation.');
-} else assert.ok(!content.includes('sprout-demo-controls'), 'Ordinary builds must exclude the showcase controls.');
+  assert.equal(manifest.name,'Sprout');
+  assert.ok(content.includes('Illustrative estimate') && content.includes('sprout-presentation-surface'), 'Presentation must retain the illustrative-estimate disclosure.');
+  assert.ok(!content.includes('sprout-demo-controls'),'Presentation must omit the top toolbar.');
+} else assert.ok(!content.includes('sprout-presentation-surface'), 'Ordinary builds must exclude the showcase surface.');
 console.log('Manifest, entry points, browser globals, and validation isolation verified.');

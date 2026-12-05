@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
+import type { ReactNode, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type { PlatformClient } from '../contracts';
 import { DEFAULT_PET_PREFERENCES, type PetPreferences } from '../platform/pet-preferences';
 import { Pet } from './Pet';
@@ -14,6 +14,7 @@ const coats: { value: PetPreferences['coat']; label: string }[] = [
   { value: 'honey', label: 'Original mint' }, { value: 'berry', label: 'Berry milk' },
   { value: 'lilac', label: 'Lilac cloud' }, { value: 'moss', label: 'Forest sprout' },
 ];
+const presentationBuild=import.meta.env.MODE==='chrome-demo';
 
 function displayWh(value: number | null): string {
   return value === null ? '—' : new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value);
@@ -23,17 +24,17 @@ type Position = PetPreferences['position'];
 function clampPosition(position: Position): Position {
   const width = Math.max(window.innerWidth, 1);
   const height = Math.max(window.innerHeight, 1);
-  const xPad = Math.min(.49, 48 / width);
-  const yPad = Math.min(.49, 48 / height);
+  const xPad = Math.min(.49, 60 / width);
+  const yPad = Math.min(.49, 60 / height);
   return {
     x: Math.min(1 - xPad, Math.max(xPad, position.x)),
     y: Math.min(1 - yPad, Math.max(yPad, position.y)),
   };
 }
 
-type CompanionProps = { client: PlatformClient; initialOpen?:boolean; closeOnOutside?:boolean };
+type CompanionProps = { client: PlatformClient; initialOpen?:boolean; closeOnOutside?:boolean; sessionActions?:ReactNode };
 
-export function Companion({ client,initialOpen=false,closeOnOutside=true }: CompanionProps) {
+export function Companion({ client,initialOpen=false,closeOnOutside=true,sessionActions }: CompanionProps) {
   const {summary,settings,preferences,setPreferences,attempts,error,refresh} = useRuntime(client);
   const [petError,setPetError] = useState('');
   const [nameDraft,setNameDraft] = useState(preferences.name);
@@ -181,7 +182,7 @@ export function Companion({ client,initialOpen=false,closeOnOutside=true }: Comp
 
   const todayWh = summary?.today.estimatedWh;
   return <div className="companion-root" data-theme={isDark ? 'dark' : 'light'} ref={rootRef}
-    style={{ left: `${position.x * window.innerWidth - 44}px`, top: `${position.y * window.innerHeight - 44}px` }}>
+    style={{ left: `${position.x * window.innerWidth - 56}px`, top: `${position.y * window.innerHeight - 56}px` }}>
     <section id="companion-panel" ref={panelRef} className="companion-panel" aria-labelledby="companion-title" hidden={!open}>
       <header className="companion-head">
         <div className="companion-identity"><Pet preferences={preferences} status={summary?.generationStatus === 'generating' ? 'thinking' : status === 'paused' ? 'paused' : 'idle'} />
@@ -190,12 +191,13 @@ export function Companion({ client,initialOpen=false,closeOnOutside=true }: Comp
         <button className="companion-close" type="button" aria-label="Close companion panel" onClick={() => { setOpen(false); widgetRef.current?.focus(); }}>×</button>
       </header>
       <nav className="surface-nav" aria-label="Companion views">{['session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
-      {summary?.demo && <p className="companion-note"><strong>Demo — simulated activity</strong></p>}
-      {view === 'session' && summary && <EnergyView label={summary.demo ? 'Demo · This session' : 'This session'} energy={summary.session} attempts={attempts} trail/>}
+      {summary?.demo && !presentationBuild && <p className="companion-note"><strong>Demo — simulated activity</strong></p>}
+      {view === 'session' && summary && <EnergyView label={summary.demo && !presentationBuild ? 'Demo · This session' : 'This session'} energy={summary.session} attempts={attempts} trail/>}
       {view === 'settings' && <SettingsView settings={settings} client={client}/>}
       {view === 'method' && <MethodView summary={summary}/>}
-      <div className="surface-nav"><ObservationControl client={client} settings={settings} demo={summary?.demo} onSetup={()=>setView('settings')}/></div>
-      <p id="companion-pause-note" className="companion-note">{summary?.demo ? 'Simulated figures. Your real chats are not counted.' : 'Observation preferences sync across tabs. Live accounting is unavailable.'}</p>
+      <div className="surface-nav"><ObservationControl client={client} settings={settings} demo={summary?.demo && !presentationBuild} onSetup={()=>setView('settings')}/></div>
+      <p id="companion-pause-note" className="companion-note">{presentationBuild ? 'Illustrative estimate · 0.3 Wh per completed exchange.' : summary?.demo ? 'Simulated figures. Your real chats are not counted.' : 'Observation preferences sync across tabs. Live accounting is unavailable.'}</p>
+      {view==='session' && sessionActions && <details className="companion-details"><summary>Session controls</summary>{sessionActions}</details>}
       {error && <p role="alert">Connection unavailable. Previous totals are retained. <button onClick={refresh}>Try again</button></p>}
       {petError && <p role="alert">{petError}</p>}
       <details className="companion-details">
@@ -205,9 +207,7 @@ export function Companion({ client,initialOpen=false,closeOnOutside=true }: Comp
           <input id="sprout-pet-name" maxLength={16} value={nameDraft} onChange={event => setNameDraft(event.target.value)} onBlur={event => {if(event.isTrusted)void updatePet({name:nameDraft});}} />
           <label htmlFor="sprout-pet-coat">Coat color</label>
           <select id="sprout-pet-coat" value={preferences.coat} onChange={event => {if(event.isTrusted)void updatePet({ coat: event.target.value as PetPreferences['coat'] });}}>{coats.map(coat => <option key={coat.value} value={coat.value}>{coat.label}</option>)}</select>
-          <label htmlFor="sprout-pet-accessory">Accessory</label>
-          <select id="sprout-pet-accessory" value={preferences.accessory} onChange={event => {if(event.isTrusted)void updatePet({ accessory: event.target.value as PetPreferences['accessory'] });}}><option value="flower">Daisy</option><option value="none">No accessory</option></select>
-          <p className="companion-note">Pet name saves when you leave the field. In the extension, your pet’s look is saved on this device and shared across ChatGPT tabs. Demo preferences stay in memory.</p>
+          <p className="companion-note">{presentationBuild ? 'Pet name saves when you leave the field. Appearance choices stay in memory for this presentation.' : 'Pet name saves when you leave the field. In the extension, your pet’s look is saved on this device and shared across ChatGPT tabs.'}</p>
         </div>
       </details>
       <footer className="companion-foot"><span>Today <strong>{todayWh === null || todayWh === undefined ? '—' : `${displayWh(todayWh)} Wh`}</strong></span><span>Energy figures are estimates</span></footer>
@@ -219,7 +219,7 @@ export function Companion({ client,initialOpen=false,closeOnOutside=true }: Comp
       onPointerCancel={onPointerUp} onKeyDown={onWidgetKeyDown}
       onClick={() => { if (draggedClickRef.current) { draggedClickRef.current = false; return; } setOpen(value => !value); }}>
       <Pet preferences={preferences} className="widget-pet" status={summary?.generationStatus === 'generating' ? 'thinking' : status === 'paused' ? 'paused' : 'idle'} />
-      <span className="companion-reading"><strong>{summary?.demo ? 'Demo · ' : ''}{displayWh(value)} Wh</strong></span>
+      <span className="companion-reading"><strong>{summary?.demo && !presentationBuild ? 'Demo · ' : ''}{displayWh(value)} Wh</strong></span>
     </button>
   </div>;
 }
