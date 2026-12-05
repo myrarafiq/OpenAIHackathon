@@ -41,27 +41,10 @@ button { color: inherit; }
 @keyframes panel-in { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .panel-header { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; }
 .panel-brand { display: flex; align-items: center; gap: 10px; }
-.pet-face { overflow: visible; flex: none; image-rendering: pixelated; shape-rendering: crispEdges; }
+.pet-face { display: inline-block; flex: none; }
+.brand-pet { width: 34px; height: 40px; }
 .panel-pet { width: 56px; height: 56px; }
-.widget-pet { width: 88px; height: 88px; filter: drop-shadow(0 5px 4px rgb(36 58 45 / 12%)); }
-.pet-leaves { fill: #9bbb79; transform-box: fill-box; transform-origin: bottom center; }
-.pet-stem, .pet-outline { fill: #4f7449; }
-.pet-coat { fill: var(--pet-coat, #f3d7b5); transition: fill 160ms ease; }
-.pet-sclera { fill: #fffdf8; }
-.pet-pupil { fill: #344536; transition: x 90ms ease-out, y 90ms ease-out; }
-.pet-glint { fill: #fff; pointer-events: none; }
-.pet-blush { fill: #e9a0a3; opacity: .9; }
-.pet-mouth { fill: #9b6b53; }
-.pet-accessory path { fill: #f2a9b5; }
-.pet-accessory .flower-center { fill: #ffd778; }
-.pet-accessory[data-accessory="none"] { display: none; }
-.pet-eye { transform-box: fill-box; transform-origin: center; animation: pet-blink 5.1s ease-in-out infinite; }
-@keyframes pet-blink { 0%, 45%, 49%, 80%, 84%, 100% { transform: scaleY(1); } 47%, 82% { transform: scaleY(.08); } }
-.widget-pet { animation: pet-float 3.8s ease-in-out infinite; }
-@keyframes pet-float { 50% { transform: translateY(-3px); } }
-.sprout-widget[data-status="working"] .pet-leaves { animation: pet-sway 1.2s ease-in-out infinite alternate; }
-@keyframes pet-sway { to { transform: rotate(8deg); } }
-body.page-hidden .pet-eye, body.page-hidden .widget-pet, body.page-hidden .pet-leaves { animation-play-state: paused; }
+.widget-pet { width: 88px; height: 88px; }
 .panel-brand h2 { font-size: 14px; letter-spacing: -.02em; margin: 0 0 4px; font-weight: 700; }
 .panel-brand p { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--sprout-muted); font-size: 11px; }
 .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sprout-accent); }
