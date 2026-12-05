@@ -1,3 +1,4 @@
+import { ExportReport } from './ExportReport';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type { PlatformClient } from '../contracts';
@@ -35,7 +36,7 @@ function clampPosition(position: Position): Position {
 type CompanionProps = { client: PlatformClient; initialOpen?:boolean; closeOnOutside?:boolean; sessionActions?:ReactNode };
 
 export function Companion({ client,initialOpen=false,closeOnOutside=true,sessionActions }: CompanionProps) {
-  const {summary,settings,preferences,setPreferences,attempts,error,refresh} = useRuntime(client);
+  const {summary,settings,preferences,setPreferences,attempts,error,loading,refresh} = useRuntime(client);
   const [petError,setPetError] = useState('');
   const [nameDraft,setNameDraft] = useState(preferences.name);
   useEffect(()=>setNameDraft(preferences.name),[preferences.name]);
@@ -210,6 +211,7 @@ export function Companion({ client,initialOpen=false,closeOnOutside=true,session
           <p className="companion-note">{presentationBuild ? 'Pet name saves when you leave the field. Appearance choices stay in memory for this presentation.' : 'Pet name saves when you leave the field. In the extension, your pet’s look is saved on this device and shared across ChatGPT tabs.'}</p>
         </div>
       </details>
+      <ExportReport summary={summary} attempts={attempts} presentation={presentationBuild} disabled={loading || !!error}/>
       <footer className="companion-foot"><span>Today <strong>{todayWh === null || todayWh === undefined ? '—' : `${displayWh(todayWh)} Wh`}</strong></span><span>Energy figures are estimates</span></footer>
     </section>
     <button ref={widgetRef} className="companion-widget" type="button"
