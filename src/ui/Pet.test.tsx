@@ -36,3 +36,11 @@ describe('pixel pet integration', () => {
     await act(async () => root.unmount());
   });
 });
+
+// Quiet mode uses the existing mascot still override, including pointer reactions.
+it('keeps the mascot still when quiet mode is enabled', async () => {
+  const host = document.createElement('div'); document.body.append(host); const root = createRoot(host);
+  await act(async () => { root.render(<Pet preferences={{ ...DEFAULT_PET_PREFERENCES, quietMode: true }}/>); });
+  expect(host.querySelector('.sprout-mascot')?.hasAttribute('data-still')).toBe(true);
+  await act(async () => root.unmount()); host.remove();
+});

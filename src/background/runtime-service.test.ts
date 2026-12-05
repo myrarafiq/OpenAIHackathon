@@ -36,13 +36,13 @@ describe('authoritative settings and preference store', () => {
       service.execute(request('UPDATE_SETTINGS',{theme:'dark'})),
       service.execute(request('UPDATE_SETTINGS',{tipsEnabled:false})),
     ]);
-    expect((await service.snapshot()).petPreferences).toEqual({name:'New name',coat:'berry',accessory:'none',position:{x:.3,y:.6}});
+    expect((await service.snapshot()).petPreferences).toEqual({name:'New name',coat:'berry',accessory:'none',quietMode:false,position:{x:.3,y:.6}});
     expect((await service.snapshot()).settings).toMatchObject({theme:'dark',tipsEnabled:false});
     expect(updates.map(s=>s.revision)).toEqual([1,2,3,4,5]);
   });
   it('preserves and normalizes the existing legacy preference key on read', async () => {
     data[PET_KEY] = {name:'  Legacy  ',coat:'lilac',accessory:'none',position:{x:9,y:NaN}};
-    expect((await service.snapshot()).petPreferences).toEqual({name:'Legacy',coat:'lilac',accessory:'none',position:{x:.96,y:.76}});
+    expect((await service.snapshot()).petPreferences).toEqual({name:'Legacy',coat:'lilac',accessory:'none',quietMode:false,position:{x:.96,y:.76}});
     expect(Object.keys(data)).toEqual([PET_KEY]);
   });
   it('rehydrates settings and preferences after worker suspension', async () => {
@@ -74,10 +74,25 @@ describe('authoritative settings and preference store', () => {
     expect(updates[0].settings.theme).toBe('system');
     expect((await service.snapshot()).settings.theme).toBe('system');
   });
+  it('persists quiet mode and resets position without overwriting other preferences or activity', async () => {
+    data[PET_KEY] = { name: 'Clover', coat: 'lilac', accessory: 'none', position: { x: .2, y: .3 } };
+    data[ACTIVITY_KEYS[0]] = ['keep'];
+    expect((await service.snapshot()).petPreferences.quietMode).toBe(false);
+    await service.execute(request('UPDATE_PET_PREFERENCES', { quietMode: true }));
+    await service.execute(request('UPDATE_PET_PREFERENCES', { position: { x: .9, y: .76 } }));
+    expect((await service.snapshot()).petPreferences).toMatchObject({ name: 'Clover', coat: 'lilac', quietMode: true, position: { x: .9, y: .76 } });
+    expect(data[ACTIVITY_KEYS[0]]).toEqual(['keep']);
+    const restarted = new RuntimeService({ get: async () => structuredClone(data), set: async () => {}, remove: async () => {} });
+    expect((await restarted.snapshot()).petPreferences.quietMode).toBe(true);
+    await service.execute(request('CLEAR_LOCAL_DATA'));
+    expect((await service.snapshot()).petPreferences.quietMode).toBe(true);
+    await service.execute(request('RESET_EXTENSION'));
+    expect((await service.snapshot()).petPreferences.quietMode).toBe(false);
+  });
   it.each([
     request('UPDATE_SETTINGS',{retentionDays:1}), request('UPDATE_SETTINGS',{enabled:'yes'}),
     request('UPDATE_PET_PREFERENCES',{position:{x:Infinity}}),request('UPDATE_PET_PREFERENCES',{position:{x:-1}}),
-    request('UPDATE_PET_PREFERENCES',{prompt:'private'}), {...request('GET_SUMMARY'),tabId:123},
+    request('UPDATE_PET_PREFERENCES',{prompt:'private'}), request('UPDATE_PET_PREFERENCES',{quietMode:'yes'}), {...request('GET_SUMMARY'),tabId:123},
   ])('rejects unknown or malformed fields: %j', async message => {
     expect(isRuntimeRequest(message)).toBe(false);
     await expect(service.execute(message as RuntimeRequest)).rejects.toThrow('INVALID_MESSAGE');

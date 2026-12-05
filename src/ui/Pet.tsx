@@ -23,7 +23,7 @@ export function Pet({ preferences, className = '', status = 'idle' }: PetProps) 
   }, [cheeky]);
   const mood = status === 'idle' && cheeky ? 'cheeky' : status;
   function greetPointer() {
-    if (status !== 'idle' || Date.now() - lastWink.current < 20000) return;
+    if (preferences.quietMode || status !== 'idle' || Date.now() - lastWink.current < 20000) return;
     lastWink.current = Date.now();
     setCheeky(true);
   }
@@ -31,6 +31,6 @@ export function Pet({ preferences, className = '', status = 'idle' }: PetProps) 
     style={{ '--sprout-pet-tint': tints[preferences.coat] } as CSSProperties}
     onPointerEnter={greetPointer}>
     <style>{styles}</style>
-    <SproutMascot mood={mood} label={`${preferences.name}, your little Posie companion`} />
+    <SproutMascot still={preferences.quietMode} mood={mood} label={`${preferences.name}, your little Posie companion`} />
   </span>;
 }

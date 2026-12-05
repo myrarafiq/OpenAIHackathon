@@ -14,6 +14,7 @@ export function renderDemoPets(appearance: { name: string; coat: string; accesso
   const preferences: PetPreferences = {
     name: appearance.name, coat: coats[appearance.coat] ?? 'honey',
     accessory: appearance.accessory === 'none' ? 'none' : 'flower',
+    quietMode: false,
     position: { x: .9, y: .76 },
   };
   document.querySelectorAll('.pet-face').forEach(node => {

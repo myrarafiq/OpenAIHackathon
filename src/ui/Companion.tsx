@@ -194,7 +194,7 @@ export function Companion({ client,initialOpen=false,closeOnOutside=true,session
       <nav className="surface-nav" aria-label="Companion views">{['session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
       {summary?.demo && !presentationBuild && <p className="companion-note"><strong>Demo — simulated activity</strong></p>}
       {view === 'session' && summary && <EnergyView sendPreview={presentationBuild} label={summary.demo && !presentationBuild ? 'Demo · This session' : 'This session'} energy={summary.session} attempts={attempts} trail/>}
-      {view === 'settings' && <SettingsView settings={settings} client={client}/>}
+      {view === 'settings' && <SettingsView settings={settings} client={client} preferences={preferences}/>}
       {view === 'method' && <MethodView summary={summary}/>}
       <div className="surface-nav"><ObservationControl client={client} settings={settings} demo={summary?.demo && !presentationBuild} onSetup={()=>setView('settings')}/></div>
       <p id="companion-pause-note" className="companion-note">{presentationBuild ? 'Illustrative estimate · Send actions × 0.3 Wh. Completion is not verified. Build 3.' : summary?.demo ? 'Simulated figures. Your real chats are not counted.' : 'Observation preferences sync across tabs. Live accounting is unavailable.'}</p>
@@ -221,7 +221,7 @@ export function Companion({ client,initialOpen=false,closeOnOutside=true,session
       onPointerCancel={onPointerUp} onKeyDown={onWidgetKeyDown}
       onClick={() => { if (draggedClickRef.current) { draggedClickRef.current = false; return; } setOpen(value => !value); }}>
       <Pet preferences={preferences} className="widget-pet" status={summary?.generationStatus === 'generating' ? 'thinking' : status === 'paused' ? 'paused' : 'idle'} />
-      <span className="companion-reading"><strong>{summary?.demo && !presentationBuild ? 'Demo · ' : ''}{displayWh(value)} Wh</strong></span>
+      {!preferences.quietMode && <span className="companion-reading"><strong>{summary?.demo && !presentationBuild ? 'Demo · ' : ''}{displayWh(value)} Wh</strong></span>}
     </button>
   </div>;
 }
