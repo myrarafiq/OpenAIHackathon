@@ -9,7 +9,7 @@ Sprout is a Chrome desktop extension for ChatGPT that makes the estimated electr
 ## Team and ownership
 
 - **Builder A: Sohaila.** Owns extension integration and data: manifest/build setup, content-script bootstrap and ChatGPT adapter, background worker, messaging, storage, sessions, estimation profiles, and event correctness.
-- **Builder B: Myra (the user).** Owns product experience and guidance: design tokens, mascot/assets, widget, expanded panel, popup, onboarding, settings, methodology presentation, guidance content/rules, accessibility, demo presentation, and `docs/evaluation.md`.
+- **Builder B: Myra.** Owns product experience and guidance: design tokens, mascot/assets, widget, expanded panel, popup, onboarding, settings, methodology presentation, guidance content/rules, accessibility, demo presentation, and `docs/evaluation.md`.
 - Shared contracts live in `src/contracts/`: Builder A maintains them; both builders review. Builder A supplies setup instructions for `README.md`; Builder B supplies demo instructions. Builder A supplies methodology facts; Builder B edits their presentation in `docs/methodology.md`.
 - Avoid concurrent edits to the same shared file. Builder B should use a mock platform client so UI work can proceed independently. Builder A owns dependency and lockfile changes. Integrate early and keep shared contract changes additive after initial agreement.
 

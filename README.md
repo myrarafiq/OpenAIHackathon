@@ -8,7 +8,7 @@ Sprout is designed to be calm, useful, and easy to ignore when you need to focus
 
 ## Project status
 
-This repository is at the start of implementation. The product requirements and contributor context are in [AGENTS.md](AGENTS.md). The initial release target is a working Chrome extension with a clearly labeled demo mode.
+The Builder A foundation is merged to `main` with TypeScript, React, Vite, and Chrome Manifest V3. This feature branch adds a fixed, kawaii in-page companion in the Shadow DOM, a moving-eye pet with name/coat/accessory choices, and fixture previews. Pet appearance is stored locally and shared across supported ChatGPT tabs. **Live activity detection, accounting, onboarding/consent controls, and the full product UI are still in progress.** Observation remains off in the foundation and no activity is recorded. The ordered Builder A/Builder B work plan is in [docs/TODO.md](docs/TODO.md); product context is in [AGENTS.md](AGENTS.md).
 
 ## What Sprout aims to provide
 
@@ -41,9 +41,42 @@ Shared contracts are maintained by Builder A and reviewed by both builders. Coor
 
 ## Development
 
-The first UI foundation is a standalone, fixture-driven preview. Open [`src/demo/index.html`](src/demo/index.html) in a browser to review the companion and panel hierarchy; choose another fixture state or switch themes from the preview controls. This is a visual fixture, not a live extension or ChatGPT integration.
+Requires Node.js 22.12 or newer and npm. In Windows PowerShell, use `npm.cmd` if the execution policy blocks `npm.ps1`.
 
-The extension has not been scaffolded yet, so there are no install, development, test, or build commands at this stage. Once the stack and scripts are added, document the reproducible commands here. The intended defaults, if no suitable stack exists already, are TypeScript, React, Vite, and Chrome Manifest V3.
+```sh
+npm ci
+npm run check
+```
+
+`npm run check` runs the transport boundary tests, TypeScript checks, both release bundles, and a manifest/entry-point check. `npm run test`, `npm run typecheck`, and `npm run build` can also run separately. Build output is in `dist/`; it is not committed.
+
+### Load the foundation in Chrome
+
+1. Run `npm run build`.
+2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select this repository's `dist` folder.
+3. Open the Sprout toolbar popup. It should say **Extension foundation check**, **Transport connected**, and **Observation off**.
+4. Open or reload `https://chatgpt.com/`. The fixed Sprout companion should appear above the composer area. In DevTools Elements, locate `#sprout-extension-root` and its isolated shadow root.
+5. After rebuilding, click **Reload** on the extension card, then reload ChatGPT. Inspect the extension card and service worker console for errors.
+
+Only the `storage` permission is requested. The content script is restricted to `https://chatgpt.com/*`; there are no remote scripts, network requests, or prompt/answer reads in this scaffold. Chrome installation and real-browser behavior still require the manual checks above.
+
+### Builder B handoff
+
+- Import `PlatformClient` and the PRD data types from `src/contracts/`.
+- Use `createMockClient` from `src/platform/mock-client.ts` in fixture-driven UI work. It accepts summary/settings overrides, returns isolated copies, always sets `demo: true`, and never touches storage.
+- Use `createChromeClient` from `src/platform/chrome-client.ts` in the extension. Both clients currently expose `getSummary()` and `getSettings()`.
+- For example: `createMockClient({ summary: { observationStatus: 'unavailable' } })`.
+- `popup.html` currently points to a temporary check in `src/platform/foundation.tsx`. Replace that entry with the product popup under `src/ui/` when ready. Keep product UI in Builder B's owned folders.
+- `src/adapter/content.ts` creates `#sprout-extension-root` with an open shadow root and mounts the current companion UI there. Pet appearance preferences use a separate namespaced key in extension local storage and sync across ChatGPT tabs.
+- Activity/settings mutations, update subscriptions, consent, and real accounting are deliberately pending. Review the initial contracts together before building those integrations; subsequent contract changes should be additive.
+
+### Local preview
+
+Run `npm run dev` and open the printed local URL followed by `/popup.html`. Outside the extension it explicitly shows **Demo — mock transport** and uses no extension storage. The standalone fixture preview is at [`src/demo/index.html`](src/demo/index.html); its pet customizations are saved locally in that preview origin. Neither preview is a live ChatGPT integration. The dev server is not loaded by the installed extension.
+
+### Builder A milestone
+
+The foundation is merged on `main`. Next implement and validate the replaceable ChatGPT adapter: establish a baseline without replaying old chats, confirm submission plus a new user turn, and validate assistant completion/stop/navigation signals. Then add consent-gated activity transport and authoritative background accounting so a synthetic start/completion yields exactly 0.3 Wh once. Current read-only responses are scaffold defaults, not persisted usage records or evidence of live detection.
 
 The PRD calls for a local demo mode that is always labeled **Demo**, uses separate or no persistence, and never mixes simulated activity with live totals. It also calls for real-browser checks of supported ChatGPT workflows and honest documentation of unsupported cases.
 
@@ -54,3 +87,5 @@ Sprout should run without a backend, account, API key, analytics by default, rem
 ## Repository
 
 GitHub: [myrarafiq/OpenAIHackathon](https://github.com/myrarafiq/OpenAIHackathon)
+
+For the ordered, PR-sized work plan, see [docs/TODO.md](docs/TODO.md).
