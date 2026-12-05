@@ -1,0 +1,27 @@
+.sprout-mascot { display: inline-block; flex: none; vertical-align: middle; pointer-events: none; }
+.sprout-mascot__body { display: block; overflow: hidden; transform-origin: 50% 90%; image-rendering: pixelated; }
+.sprout-mascot__sprite { image-rendering: pixelated; }
+.sprout-mascot[data-mood="idle"] .sprout-mascot__body { animation: sprout-breathe 4.8s ease-in-out infinite; }
+.sprout-mascot[data-mood="idle"] .sprout-mascot__sprite { animation: sprout-blink 6.4s step-end infinite; }
+.sprout-mascot[data-mood="wave"] .sprout-mascot__body { animation: sprout-wave 1.2s ease-in-out 2; }
+.sprout-mascot[data-mood="thinking"] .sprout-mascot__body { animation: sprout-curious 3.6s ease-in-out infinite; }
+.sprout-mascot[data-mood="delighted"] .sprout-mascot__body { animation: sprout-hop 650ms ease-out 2; }
+.sprout-mascot[data-mood="sad"] .sprout-mascot__body { animation: sprout-sigh 1.8s ease-in-out 1; }
+.sprout-mascot[data-mood="sad"] .sprout-mascot__sprite { animation: sprout-pout 1.8s step-end 1; }
+.sprout-mascot[data-mood="cheeky"] .sprout-mascot__body { animation: sprout-wave 900ms ease-in-out 2; }
+.sprout-mascot[data-mood="cheeky"] .sprout-mascot__sprite { animation: sprout-peek 900ms step-end 2; }
+.sprout-mascot[data-mood="surprised"] .sprout-mascot__body { animation: sprout-hop 650ms ease-out 1; }
+@keyframes sprout-sigh { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px) rotate(-2deg); } }
+@keyframes sprout-pout { 0%, 100% { transform: translateX(0); } 30%, 70% { transform: translateX(-362px); } }
+@keyframes sprout-peek { 0%, 100% { transform: translateX(0); } 40%, 75% { transform: translateX(-362px); } }
+/* Paused and unavailable stay quiet; their adjacent text communicates the status. */
+@keyframes sprout-blink { 0%, 44%, 48%, 100% { transform: translateX(0); } 45%, 47% { transform: translateX(-362px); } }
+@keyframes sprout-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes sprout-wave { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-5deg); } 65% { transform: rotate(5deg); } }
+@keyframes sprout-curious { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-1px); } }
+@keyframes sprout-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-7px); } 80% { transform: translateY(0) scale(1.03, .97); } }
+.sprout-mascot[data-still] .sprout-mascot__body,
+.sprout-mascot[data-still] .sprout-mascot__sprite { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sprout-mascot .sprout-mascot__body, .sprout-mascot .sprout-mascot__sprite { animation: none; }
+}

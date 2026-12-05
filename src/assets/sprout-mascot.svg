@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges" role="img" aria-labelledby="title">
+  <title id="title">Sprout, the little pixel seed companion</title>
+  <path d="M14 12h-2v-2h-2V6h4v2h2v4Zm2-1h2V9h2V5h-4v2h-2v3h2Z" fill="#9bbb79"/>
+  <path d="M15 10h2v4h-2z" fill="#4f7449"/>
+  <path d="M10 12h12v2h4v4h2v8h-2v4h-4v2H8v-2H6v-4H4v-8h2v-4h4z" fill="#4f7449"/>
+  <path d="M10 14h12v2h4v4h-2v6h-4v2H10v-2H8v-4H6v-6h2v-2h2z" fill="#f3d7b5"/>
+  <path d="M9 18h6v6H9zm10 0h6v6h-6z" fill="#fffdf8"/>
+  <path d="M10 19h3v4h-3zm10 0h3v4h-3z" fill="#344536"/>
+  <path d="M10 19h1v1h-1zm10 0h1v1h-1z" fill="#fff"/>
+  <path d="M6 25h3v1H6zm17 0h3v1h-3z" fill="#e9a0a3"/>
+  <path d="M14 26h2v1h2v-1h1v2h-2v1h-2v-1h-1z" fill="#9b6b53"/>
+  <path d="M25 10h2v2h2v2h-2v2h-2v-2h-2v-2h2z" fill="#f2a9b5"/>
+  <path d="M25 12h2v2h-2z" fill="#ffd778"/>
+</svg>

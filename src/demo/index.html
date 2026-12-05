@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sprout · UI foundations</title>
+  <link rel="stylesheet" href="../ui/tokens.css">
+  <link rel="stylesheet" href="../ui/shell.css">
+  <script src="fixtures.js" defer></script>
+  <script type="module" src="demo.js"></script>
+</head>
+<body>
+  <main class="workspace">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Sprout home">
+        <span class="pet-face brand-pet" aria-hidden="true"></span>
+        <span>sprout</span>
+        <span class="demo-tag">DEMO</span>
+      </a>
+      <div class="preview-controls" aria-label="Preview controls">
+        <a href="./mascot.html">Try mascot emotions</a>
+        <label for="fixture-picker">Preview state</label>
+        <select id="fixture-picker">
+          <option value="completed">Session · three exchanges</option>
+          <option value="ready">Ready · no activity</option>
+          <option value="generating">Generating</option>
+          <option value="partial">Partial coverage</option>
+          <option value="unsupported">Unsupported activity</option>
+          <option value="paused">Paused</option>
+        </select>
+        <label class="visually-hidden" for="theme-picker">Theme</label>
+        <select id="theme-picker" aria-label="Theme">
+          <option value="light">Light theme</option>
+          <option value="dark">Dark theme</option>
+        </select>
+      </div>
+    </header>
+
+    <section class="chat-surface" aria-label="ChatGPT interface preview">
+      <div class="chat-topline"><span class="chat-wordmark">ChatGPT</span><span class="workspace-dots" aria-hidden="true">•••</span></div>
+      <div class="chat-content">
+        <div class="welcome-mark" aria-hidden="true">✳</div>
+        <h1>What can I help with?</h1>
+        <p class="demo-caption">A quiet companion, tucked beside the work.</p>
+        <article class="user-message">Help me plan a small balcony herb garden for a sunny apartment.</article>
+        <article class="assistant-message">
+          <p>For a sunny balcony, start with herbs that enjoy at least six hours of light:</p>
+          <ul><li><strong>Basil</strong> — warm, sunny spot; pinch tips to keep it bushy.</li><li><strong>Thyme</strong> — compact and drought tolerant.</li><li><strong>Parsley</strong> — happy in a slightly deeper pot.</li></ul>
+          <p>Use containers with drainage and group pots by how often they need water.</p>
+        </article>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer" aria-label="Message composer preview">
+          <span>Message ChatGPT</span>
+          <div class="composer-actions"><span aria-hidden="true">＋</span><span class="model-pill">Auto</span><button class="send-button" type="button" aria-label="Send message">↑</button></div>
+        </div>
+        <p class="disclaimer">ChatGPT can make mistakes. Check important info.</p>
+      </div>
+
+      <aside class="sprout-dock" aria-label="Sprout companion preview">
+        <section class="sprout-panel" id="sprout-panel" aria-labelledby="panel-title">
+          <header class="panel-header">
+            <div class="panel-brand">
+              <span class="pet-face panel-pet" aria-hidden="true"></span>
+              <div><h2 id="panel-title"><span id="pet-name-display">Sprout</span> says hi!</h2><p><span class="status-dot"></span><span data-status-text>Session estimate</span></p></div>
+            </div>
+            <button class="icon-button close-button" id="close-panel" type="button" aria-label="Close Sprout panel">×</button>
+          </header>
+
+          <section class="energy-card" aria-label="Session electricity estimate">
+            <div class="eyebrow">THIS SESSION <span class="leaf-mark" aria-hidden="true">✳</span></div>
+            <div class="energy-value"><span data-bind="wh">0.9</span><span class="energy-unit">Wh</span></div>
+            <p class="equivalent" data-bind="equivalents">About 5.4 minutes of a 10 W LED</p>
+            <div class="energy-divider"></div>
+            <p class="exchange-count" data-bind="count">3 completed exchanges</p>
+            <div class="trail-row"><div class="session-trail" id="session-trail" aria-hidden="true"></div><span id="trail-summary">3 activity marks</span></div>
+          </section>
+
+          <p class="coverage-note" id="coverage-note" role="status" hidden></p>
+
+          <section class="tip-card" id="tip-card" aria-label="A small idea">
+            <div class="tip-icon" aria-hidden="true">✦</div>
+            <div><h3>A small idea</h3><p data-bind="tip">A clearer requirement may help the next attempt. Try adding the format or example you want.</p></div>
+            <button class="icon-button tip-dismiss" id="dismiss-tip" type="button" aria-label="Dismiss suggestion">×</button>
+          </section>
+
+          <details class="pet-customizer">
+            <summary>Make your pet yours <span aria-hidden="true">♡</span></summary>
+            <div class="customizer-controls">
+              <label for="pet-name">Pet name</label>
+              <input id="pet-name" type="text" maxlength="16" value="Sprout" autocomplete="off">
+              <label for="pet-color">Coat color</label>
+              <select id="pet-color"><option value="#f3d7b5">Original mint</option><option value="#f2bfc5">Berry milk</option><option value="#d8c9e8">Lilac cloud</option><option value="#c8d9ac">Forest sprout</option></select>
+              <label for="pet-accessory-choice">Little accessory</label>
+              <select id="pet-accessory-choice"><option value="flower">Daisy</option><option value="none">No accessory</option></select>
+              <p class="customizer-note">Saved in this preview on this device.</p>
+            </div>
+          </details>
+
+          <footer class="panel-footer">
+            <span>Today <strong data-bind="today">2.1 Wh</strong></span>
+            <div><button class="text-button" type="button">Method</button><button class="text-button pause-button" id="pause-button" type="button">Pause observation</button></div>
+          </footer>
+        </section>
+
+        <button class="sprout-widget" id="sprout-widget" type="button" aria-label="Toggle Sprout panel; drag to move" title="Click to open; drag to move" aria-controls="sprout-panel" aria-expanded="true" data-status="active">
+          <span class="pet-face widget-pet" aria-hidden="true"></span>
+          <span class="widget-reading"><strong data-bind="wh">0.9</strong><span> Wh</span></span>
+          <span class="widget-chevron" aria-hidden="true">⌃</span>
+        </button>
+      </aside>
+    </section>
+
+    <footer class="preview-footer"><span id="fixture-label">Session · three exchanges</span><span>Illustrative UI fixture · no live ChatGPT connection</span></footer>
+  </main>
+</body>
+</html>

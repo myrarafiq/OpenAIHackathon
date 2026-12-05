@@ -1,4 +1,7 @@
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { createChromeClient } from '../platform/chrome-client';
+import { Companion, companionStyles } from '../ui/Companion';
 import { createChatGptAdapter } from './chatgpt';
 
 async function bootstrap() {
@@ -7,10 +10,14 @@ async function bootstrap() {
   const settings = await client.getSettings();
   const host = document.createElement('div');
   host.id = 'sprout-extension-root';
-  host.attachShadow({ mode: 'open' });
-  // Empty host reserves an isolated mount point for Builder B, with no layout
-  // footprint or controls covering ChatGPT.
+  const shadow = host.attachShadow({ mode: 'open' });
+  const styles = document.createElement('style');
+  styles.textContent = companionStyles();
+  shadow.append(styles);
+  const mount = document.createElement('div');
+  shadow.append(mount);
   document.body.append(host);
+  createRoot(mount).render(createElement(Companion, { client }));
   host.dataset.sproutObservation = 'paused';
   host.dataset.sproutTextProfile = 'unvalidated';
   const adapter = createChatGptAdapter({
@@ -30,6 +37,7 @@ async function bootstrap() {
   // Current background defaults leave this off. Settings updates and retry UI
   // will be wired through the platform client in the accounting increment.
   adapter.setEnabled(settings.enabled && settings.onboardingCompleted);
+
 }
 
 void bootstrap().catch(() => {
