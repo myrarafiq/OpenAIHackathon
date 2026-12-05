@@ -1,0 +1,23 @@
+.energy-section { margin: 12px 0; }
+.energy-surface { padding: 18px; border: 1px solid var(--border, #dde3d6); border-radius: 18px; background: var(--page, #f7f7f0); }
+.energy-surface h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 12px; color: var(--muted, #58665a); }
+.energy-number { font-size: 44px; line-height: 1; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin: 0 0 12px; }
+.energy-number span { font-size: 17px; letter-spacing: 0; }
+.energy-surface p:not(.energy-number), .energy-comparison { font-size: 13px; line-height: 1.5; }
+.energy-coverage { border: 1px solid var(--border, #dde3d6); border-left: 3px solid #a8735f; border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.5; }
+.attempt-trail { padding-top: 10px; border-top: 1px solid var(--border, #dde3d6); }
+.attempt-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; margin: 7px 0; }
+.attempt-marks { display: flex; gap: 4px; }
+.attempt-mark { width: 10px; height: 10px; border-radius: 3px; background: var(--accent, #4f7449); }
+.attempt-mark.interrupted { background: transparent; border: 1px solid currentColor; }
+.attempt-mark.unsupported { background: repeating-linear-gradient(45deg, transparent 0 2px, var(--muted, #58665a) 2px 3px); border: 1px solid var(--muted, #58665a); }
+.attempt-mark.unknown { background: transparent; border: 1px dashed currentColor; }
+.energy-surface .trail-note { font-size: 11px !important; color: var(--muted, #58665a); }
+.support-view { line-height: 1.6; font-size: 13px; }
+.support-view h2 { font-size: 18px; }
+.support-view a { color: var(--accent, #4f7449); }
+.support-view dd { margin: 0 0 10px; font-weight: 600; }
+.surface-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.surface-nav button, .surface-action { padding: 8px 12px; border: 1px solid var(--border, #dde3d6); border-radius: 10px; background: var(--surface, white); color: inherit; font: inherit; cursor: pointer; }
+.surface-nav button[aria-pressed="true"] { background: var(--soft, #e7eedc); }
+.surface-nav button:disabled { cursor: default; opacity: .65; }

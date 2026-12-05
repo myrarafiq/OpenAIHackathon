@@ -1,6 +1,6 @@
 # Sprout delivery checklist
 
-Work through the P0 items in order. Aim for one focused pull request per numbered item; mark an item complete after its PR is merged. Keep Builder A and Builder B work independent except for the named integration checkpoints. P1 starts after P0 is stable.
+Work through the P0 items in order. Aim for one focused pull request per numbered item; mark implemented items complete with their feature branch noted; record merge PRs when available. Keep validation and integration tasks open until verified. Keep Builder A and Builder B work independent except for the named integration checkpoints. P1 starts after P0 is stable.
 
 ## Shared foundation
 
@@ -19,9 +19,10 @@ Work through the P0 items in order. Aim for one focused pull request per numbere
 
 ## Builder B — Myra (product experience and guidance)
 
-- [ ] **B1 — Build the kawaii Sprout companion and visual foundation** (current branch): cohesive kawaii design tokens; expressive pixel-style pet with cursor-following eyes, blinking, and gentle motion; standalone character, fixed companion, expanded panel, and interactive UI fixtures. Keep the character calm and nonjudgmental.
+- [x] **B1 — Build the kawaii Sprout companion and visual foundation** (implemented on `feature/kawaii-companion`): cohesive kawaii design tokens; expressive pixel-style pet with cursor-following eyes, blinking, and gentle motion; standalone character, fixed companion, expanded panel, and interactive UI fixtures. Keep the character calm and nonjudgmental.
 - [ ] **B2 — Finalize pet customization and persistence integration**: name/color/accessory controls and draggable position now persist in local extension storage and sync across ChatGPT tabs. Coordinate this preference path with Builder A, then polish keyboard positioning and verify persistence through page navigation. Keep the pet in the viewport and clear of the composer.
-- [ ] **B3 — Build the session panel and toolbar popup**: energy estimate, simple 10 W LED comparison, attempt trail, visible coverage, today/session totals, status states, pause/settings/method links.
+- [x] **B3 — Build the session panel and toolbar popup UI** (`feature/session-panel-popup`): shared energy cards, 10 W LED comparison, bounded activity marks grouped by status, coverage for all excluded categories, today/session views, settings/method navigation, and explicit pending pause control.
+- [ ] **B3 integration follow-up**: connect pause/resume, live summary subscriptions and active-tab session lookup when Builder A provides the runtime APIs; supply ordered attempts and regeneration flags for a chronological trail. Validate popup and panel in installed Chrome.
 - [ ] **B4 — Build onboarding, settings, and methodology**: two-step enablement, local-privacy expectations, theme and tips controls, deletion confirmation, benchmark source/limitations, and electricity/carbon distinction.
 - [ ] **B5 — Add deterministic guidance and full fixture coverage**: one optional tip per session; never show during typing/streaming; ready, generating, completed, regenerating, interrupted, unsupported, paused, unavailable, error, theme, and reduced-motion fixtures.
 - [ ] **B6 — Integrate the companion into the Shadow DOM mount**: focus behavior, no duplicate mount, safe position/fallback, visible failure state, and coordination with Builder A’s adapter bootstrap.

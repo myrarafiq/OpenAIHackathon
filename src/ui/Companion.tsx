@@ -3,6 +3,9 @@ import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerE
 import type { PlatformClient, SessionSummary, SproutSettings } from '../contracts';
 import { DEFAULT_PET_PREFERENCES, getPetPreferences, setPetPreferences, subscribePetPreferences, type PetPreferences } from '../platform/pet-preferences';
 import { Pet } from './Pet';
+import { EnergyView } from './EnergyView';
+import { MethodView, SettingsView } from './SupportViews';
+import energyStyles from './energy.css?inline';
 import styles from './companion.css?inline';
 
 const coats: { value: PetPreferences['coat']; label: string }[] = [
@@ -35,6 +38,7 @@ export function Companion({ client }: CompanionProps) {
   const [position, setPosition] = useState<Position>(() => clampPosition(DEFAULT_PET_PREFERENCES.position));
   const positionRef = useRef(position);
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState('session');
   const widgetRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -66,8 +70,14 @@ export function Companion({ client }: CompanionProps) {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { setOpen(false); widgetRef.current?.focus(); }
     };
+    const outside = (event: PointerEvent) => {
+      if (rootRef.current && !event.composedPath().includes(rootRef.current)) {
+        setOpen(false); widgetRef.current?.focus();
+      }
+    };
     document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
+    document.addEventListener('pointerdown', outside);
+    return () => { document.removeEventListener('keydown', handleKey); document.removeEventListener('pointerdown', outside); };
   }, [open]);
 
   useLayoutEffect(() => {
@@ -183,14 +193,12 @@ export function Companion({ client }: CompanionProps) {
         </div>
         <button className="companion-close" type="button" aria-label="Close companion panel" onClick={() => { setOpen(false); widgetRef.current?.focus(); }}>×</button>
       </header>
-      <section className="companion-energy" aria-label="Session electricity estimate">
-        <div className="companion-eyebrow">{summary?.demo ? 'DEMO SESSION' : 'THIS SESSION'}</div>
-        <div className="companion-value" aria-live="polite">{displayWh(value)}<small>Wh</small></div>
-        <p className="companion-equivalent">{approximateMinutes === null ? 'No estimate available for this activity' : `About ${displayWh(approximateMinutes)} minutes of a 10 W LED`}</p>
-        <p className="companion-equivalent">{activity ? `${activity} completed exchange${activity === 1 ? '' : 's'}` : 'No completed exchanges yet'}</p>
-      </section>
-      {hasCoverageGap && <p className="companion-coverage" role="status">{coverage || 'Some activity is not included in this estimate.'}</p>}
-      {settings?.enabled === false && <p className="companion-coverage" role="status">Observation is off. Enable it in Sprout settings when you’re ready.</p>}
+      <nav className="surface-nav" aria-label="Companion views">{['session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
+      {view === 'session' && summary && <EnergyView label={summary.demo ? 'Demo · This session' : 'This session'} energy={summary.session} trail/>}
+      {view === 'settings' && <SettingsView settings={settings}/>}
+      {view === 'method' && <MethodView summary={summary}/>}
+      <div className="surface-nav"><button disabled aria-describedby="companion-pause-note">{settings?.enabled ? 'Pause observation' : 'Observation off'}</button></div>
+      <p id="companion-pause-note" className="companion-note">Observation controls are awaiting the background settings connection.</p>
       <details className="companion-details">
         <summary>Make your pet yours ♡</summary>
         <div className="companion-form">
@@ -217,4 +225,4 @@ export function Companion({ client }: CompanionProps) {
   </div>;
 }
 
-export function companionStyles(): string { return styles; }
+export function companionStyles(): string { return styles + energyStyles; }
