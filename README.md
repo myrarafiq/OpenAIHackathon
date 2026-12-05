@@ -48,7 +48,7 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs the transport boundary tests, TypeScript checks, both release bundles, and a manifest/entry-point check. `npm run test`, `npm run typecheck`, and `npm run build` can also run separately. Build output is in `dist/`; it is not committed.
+`npm run check` runs transport, adapter lifecycle, and DOM-fixture tests, TypeScript checks, both release bundles, and a manifest/entry-point check. `npm run test`, `npm run typecheck`, and `npm run build` can also run separately. Build output is in `dist/`; it is not committed.
 
 ### Load the foundation in Chrome
 
@@ -58,7 +58,7 @@ npm run check
 4. Open or reload `https://chatgpt.com/`. The fixed Sprout companion should appear above the composer area. In DevTools Elements, locate `#sprout-extension-root` and its isolated shadow root.
 5. After rebuilding, click **Reload** on the extension card, then reload ChatGPT. Inspect the extension card and service worker console for errors.
 
-Only the `storage` permission is requested. The content script is restricted to `https://chatgpt.com/*`; there are no remote scripts, network requests, or prompt/answer reads in this scaffold. Chrome installation and real-browser behavior still require the manual checks above.
+Only the `storage` permission is requested. The content script is restricted to `https://chatgpt.com/*`; there are no remote scripts, network requests, or prompt/answer reads. Chrome installation and real-browser behavior still require manual checks. See [adapter validation](docs/adapter-validation.md) for current evidence, integration boundaries, and the pending live checklist.
 
 ### Builder B handoff
 

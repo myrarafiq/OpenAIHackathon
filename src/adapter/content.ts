@@ -2,13 +2,12 @@ import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createChromeClient } from '../platform/chrome-client';
 import { Companion, companionStyles } from '../ui/Companion';
+import { createChatGptAdapter } from './chatgpt';
 
-// Bootstrap only. No ChatGPT selectors, DOM observation or activity recording
-// until the adapter has an explicit baseline and validated completion signals.
 async function bootstrap() {
   if (document.getElementById('sprout-extension-root')) return;
   const client = createChromeClient();
-  await client.getSettings();
+  const settings = await client.getSettings();
   const host = document.createElement('div');
   host.id = 'sprout-extension-root';
   const shadow = host.attachShadow({ mode: 'open' });
@@ -19,6 +18,26 @@ async function bootstrap() {
   shadow.append(mount);
   document.body.append(host);
   createRoot(mount).render(createElement(Companion, { client }));
+  host.dataset.sproutObservation = 'paused';
+  host.dataset.sproutTextProfile = 'unvalidated';
+  const adapter = createChatGptAdapter({
+    onState: state => {
+      host.dataset.sproutObservation = state.status;
+      if (state.reason) host.dataset.sproutCoverage = state.reason;
+    },
+    onCoverageGap: reason => { host.dataset.sproutCoverage = reason; },
+    onEvent: event => {
+      // Temporary metadata-only inspection seam. No event IDs, DOM IDs, page
+      // strings, prompts or answers are exposed. ACTIVITY_EVENT transport and
+      // authoritative accounting are the next integration increment.
+      host.dataset.sproutLastEvent = event.kind;
+    },
+  });
+  // Both checks are required: installing/reloading never constitutes consent.
+  // Current background defaults leave this off. Settings updates and retry UI
+  // will be wired through the platform client in the accounting increment.
+  adapter.setEnabled(settings.enabled && settings.onboardingCompleted);
+
 }
 
 void bootstrap().catch(() => {
