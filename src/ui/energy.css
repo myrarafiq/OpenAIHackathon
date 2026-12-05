@@ -24,3 +24,10 @@
 
 .chronological-trail { padding: 12px 0 0 18px; border-top: 1px solid var(--border, #dde3d6); font-size: 12px; line-height: 1.7; }
 .chronological-trail time { font-variant-numeric: tabular-nums; }
+.guidance-area { margin: 14px 0; font-size: 13px; line-height: 1.55; }
+.guidance-tip { padding: 14px; border-radius: 14px; background: var(--soft, #e7eedc); }
+.guidance-area h3 { margin: 0 0 6px; font-size: 14px; }
+.guidance-area p { margin: 6px 0; }
+.guidance-area summary { cursor: pointer; color: var(--accent, #4f7449); }
+.guidance-area label { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+.guidance-area input { accent-color: var(--accent, #4f7449); }

@@ -34,7 +34,8 @@ Integrated implementation status as of December 5, 2026. Checked items are imple
 - [x] **B4 implemented views — Read-only settings and methodology**: current settings presentation, proxy/source/limitations, LED formula, local privacy, and electricity/carbon distinction.
 - [ ] **B4 remaining — Onboarding and working controls**: two-step enablement, theme/tips changes, deletion confirmation, real pause/resume, and persisted background updates.
 - [x] **B5 implemented fixtures — Visual state previews**: standalone state/theme fixture preview and isolated background rehearsal, separate from live totals.
-- [ ] **B5 guidance/full coverage**: deterministic one-tip-per-session rules, dismissal/history/global disablement, never during typing/streaming, and complete required fixture coverage including errors and reduced motion.
+- [x] **B5 guidance and fixture implementation** (`feature/guidance-fixtures`): deterministic completion-triggered rules, once-per-session serialized claims, dismissal/history/global disablement, typing/streaming gates, manual education, and 17 state/error/theme/reduced-motion fixtures. Automated and local browser checks documented in [guidance.md](guidance.md).
+- [ ] **B5 production follow-up**: verify against the completed live summary/attempt feed and installed Chrome; integrate guidance history with authoritative clear-data/reset and settings controls when Builder A implements them.
 - [x] **B6 implemented mount — Shadow DOM companion integration**: one guarded mount preserves UI and the consent-gated adapter; separate validation build mounts diagnostics instead. Panel supports Escape/outside dismissal and focus return.
 - [ ] **B6 installed-browser follow-up**: verify focus, safe placement/fallback, zoom/narrow widths, visible adapter failure, reduced motion, and compatibility with ChatGPT controls.
 - [x] **B7 implemented demo foundation**: clearly labeled separate demo/fixture data and reset/replay rehearsal controls.

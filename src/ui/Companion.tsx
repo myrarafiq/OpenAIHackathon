@@ -1,3 +1,4 @@
+import { GuidanceCard } from '../guidance/GuidanceCard';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type { PlatformClient } from '../contracts';
@@ -182,6 +183,7 @@ export function Companion({ client }: CompanionProps) {
       {runtimeError && <div role="alert"><p>{runtimeError}</p><button className="surface-action" onClick={refresh}>Reconnect</button></div>}
       <nav className="surface-nav" aria-label="Companion views">{['session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
       {view === 'session' && summary && <EnergyView label={summary.demo ? 'Demo · This session' : 'This session'} energy={summary.session} attempts={snapshot?.attempts} trail/>}
+      {snapshot && <GuidanceCard snapshot={snapshot} visible={open && view === 'session'}/>}
       {view === 'settings' && <SettingsView settings={settings}/>}
       {view === 'method' && <MethodView summary={summary}/>}
       <div className="surface-nav"><button disabled={busy || !capabilities.observationControl || !settings?.onboardingCompleted} onClick={() => void toggleObservation()} aria-describedby="companion-pause-note">{settings?.enabled ? 'Pause observation' : 'Resume observation'}</button></div>

@@ -1,3 +1,4 @@
+import { GuidanceCard } from '../guidance/GuidanceCard';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createChromeClient } from '../platform/chrome-client';
@@ -44,6 +45,7 @@ function Popup() {
     <nav className="surface-nav" aria-label="Sprout views">{['today', 'session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
     {view === 'today' && summary && <><EnergyView label={summary.demo ? 'Demo · Today' : 'Today'} energy={summary.today}/><aside className="education-card"><h2>Useful work matters</h2><p>The goal is deliberate use that helps you complete your task.</p></aside></>}
     {view === 'session' && summary && (summary.sessionId ? <EnergyView label={summary.demo ? 'Demo · This session' : 'This session'} energy={summary.session} attempts={snapshot?.attempts} trail/> : <p>No current session is available. Open ChatGPT to see Sprout in action.</p>)}
+      {snapshot && <GuidanceCard snapshot={snapshot} visible={view === 'today' || view === 'session'}/>}
     {view === 'settings' && <SettingsView settings={settings}/>}
     {view === 'method' && <MethodView summary={summary}/>}
     <div className="surface-nav"><button disabled={loading || !capabilities.observationControl || !settings?.onboardingCompleted} onClick={() => void toggleObservation()} aria-describedby="pause-note">{settings?.enabled ? 'Pause observation' : 'Resume observation'}</button><button onClick={() => refresh()} disabled={loading}>Refresh totals</button></div>
