@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Sprout",
+  "name": "Posie",
   "description": "A little awareness for every big idea. Local energy-awareness companion for ChatGPT.",
   "version": "0.1.0",
   "minimum_chrome_version": "120",
   "permissions": ["storage"],
   "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_title": "Sprout", "default_popup": "popup.html" },
+  "action": { "default_title": "Posie", "default_popup": "popup.html" },
   "content_scripts": [{
     "matches": ["https://chatgpt.com/*"],
     "js": ["content.js"],

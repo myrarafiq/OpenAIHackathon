@@ -27,7 +27,7 @@ function MascotStudio() {
   const [reactions, setReactions] = useState(true);
   const [reacted, setReacted] = useState(false);
   const [reactionNote, setReactionNote] = useState('Try a completed demo response to see a personal-target reaction.');
-  // Emotional reactions are brief. Never leave Sprout persistently sad.
+  // Emotional reactions are brief. Never leave Posie persistently sad.
   useEffect(() => {
     if (!['sad', 'cheeky', 'surprised'].includes(mood)) return;
     const timeout = window.setTimeout(() => setMood('idle'), 5000);
@@ -41,7 +41,7 @@ function MascotStudio() {
     setAttempts(next);
     if (show) {
       setReacted(true); setMood('sad'); setReplay(value => value + 1);
-      setReactionNote('You reached your personal target. Keep going if your task needs it. Sprout settles in 5 seconds.');
+      setReactionNote('You reached your personal target. Keep going if your task needs it. Posie settles in 5 seconds.');
     } else {
       setReactionNote(reacted ? 'Already acknowledged this session. No repeated nudges.' : 'Demo response complete. Your personal target is a preference, not a limit.');
     }
@@ -49,17 +49,17 @@ function MascotStudio() {
   const current = moods.find(item => item.mood === mood)!;
   return <main className="studio" data-theme={dark ? 'dark' : 'light'}>
     <div className="studio__inner">
-      <header><a href="#" className="wordmark" aria-label="Sprout mascot studio">sprout<span>✳</span></a>
+      <header><a href="#" className="wordmark" aria-label="Posie mascot studio">posie<span>✳</span></a>
         <span className="demo-label">MASCOT DEMO · NO ACTIVITY TRACKING</span>
         <button onClick={() => setDark(!dark)} aria-pressed={dark}> {dark ? 'Light' : 'Dark'} background</button>
       </header>
       <section className="intro"><p className="eyebrow">SMALL FRIEND. BIG IDEAS.</p>
         <h1>A little company<br />for your <em>curiosity.</em></h1>
-        <p>Meet Sprout. A pocket-sized daydreamer with two leaves,<br className="desktop-break" /> rosy cheeks, and a soft spot for whatever you’re working on.</p>
+        <p>Meet Posie. A pocket-sized daydreamer with two leaves,<br className="desktop-break" /> rosy cheeks, and a soft spot for whatever you’re working on.</p>
       </section>
       <section className="stage" aria-label="Animated mascot preview">
         <span className="stage__note">a little awareness for every big idea</span>
-        <div className="stage__character"><SproutMascot key={`${mood}-${replay}`} mood={mood} size={176} still={still} label={`Sprout: ${current.name}`} /></div>
+        <div className="stage__character"><SproutMascot key={`${mood}-${replay}`} mood={mood} size={176} still={still} label={`Posie: ${current.name}`} /></div>
         <div className="stage__caption"><h2>{current.name}</h2><p>{current.caption}</p></div>
         <div className="stage__footer"><span>01 / YOUR COMPOSER COMPANION</span><button onClick={() => setReplay(replay + 1)}>Replay animation ↗</button></div>
       </section>
@@ -71,7 +71,7 @@ function MascotStudio() {
         <label><input type="checkbox" checked={still} onChange={event => setStill(event.target.checked)} /> Still mode</label></div>
       <section className="emotion-demo" aria-labelledby="emotion-title">
         <div><p className="eyebrow">A LITTLE PERSONALITY · SIMULATED ENERGY</p><h2 id="emotion-title">A pout, never a guilt trip.</h2>
-          <p>Sprout can notice a target you choose, give a little sigh, then return to its usual self.</p></div>
+          <p>Posie can notice a target you choose, give a little sigh, then return to its usual self.</p></div>
         <div className="emotion-demo__controls">
           <label><input type="checkbox" checked={reactions} onChange={event => { setReactions(event.target.checked); if (!event.target.checked && mood === 'sad') setMood('idle'); }} /> Personal-target reactions</label>
           <label>My demo target <input type="number" min="0.1" step="0.1" value={Number.isFinite(target) ? target : ''} onChange={event => setTarget(event.target.valueAsNumber)} /> Wh</label>
@@ -83,7 +83,7 @@ function MascotStudio() {
         </div>
       </section>
       <section className="in-context"><div><p className="eyebrow">TINY LOOKS GOOD, TOO.</p><h2>Room for your next big idea.</h2><p>A calm presence beside the composer. Energy and status stay in clear text.</p></div>
-        <div className="composer"><span>What are we exploring today?</span><div className="composer__bottom"><span>＋</span><span className="companion"><SproutMascot mood={mood} still={still} size={40} /><span><strong>Sprout</strong><small>Demo · estimates unavailable</small></span></span><span className="send" aria-hidden="true">↑</span></div></div>
+        <div className="composer"><span>What are we exploring today?</span><div className="composer__bottom"><span>＋</span><span className="companion"><SproutMascot mood={mood} still={still} size={40} /><span><strong>Posie</strong><small>Demo · estimates unavailable</small></span></span><span className="send" aria-hidden="true">↑</span></div></div>
       </section>
       <footer>SPROUT / CHARACTER STUDY 001 <span>Local assets. No accounts. Just a little friend.</span></footer>
     </div>

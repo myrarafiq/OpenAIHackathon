@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PlatformClient } from '../contracts';
 import { READ_ONLY_CAPABILITIES } from '../contracts/ui-runtime';
 import type { UICapabilities, UIScope, UISnapshot } from '../contracts/ui-runtime';
@@ -31,7 +31,7 @@ export function useRuntime(client: PlatformClient, scope: UIScope) {
             if (alive) { setSnapshot(value); setError(''); }
           }, () => { if (alive) setError('Live connection lost. Refresh to reconnect; saved totals remain visible.'); });
         }
-      } catch { if (alive) setError('Could not connect to Sprout. Try again.'); }
+      } catch { if (alive) setError('Could not connect to Posie. Try again.'); }
       finally { if (alive) setBusy(false); }
     })();
     return () => { alive = false; ++generation.current; unsubscribe?.(); };

@@ -27,7 +27,7 @@ export function SproutMascot({ mood = 'idle', size = 64, label, still = false }:
   const clipId = `sprout-frame-${useId().replace(/:/g, '')}`;
   return <span className="sprout-mascot" data-mood={mood} data-still={still || undefined}
     style={{ width: size, height: size * 500 / 362 }}>
-    {/* Inline styles keep the component usable inside Sprout's Shadow DOM. */}
+    {/* Inline styles keep the component usable inside Posie's Shadow DOM. */}
     <style>{styles}</style>
     <svg className="sprout-mascot__body" viewBox="0 100 362 500"
       width="100%" height="100%" role={label ? 'img' : undefined}

@@ -11,7 +11,7 @@ export function withUIRuntime(client: PlatformClient): PlatformClient {
     const message = { ...body, schemaVersion: 1, requestId: crypto.randomUUID() };
     const reply = await chrome.runtime.sendMessage(message) as SproutResponse<T> | undefined;
     if (reply && !reply.ok && reply.error.code === 'INVALID_MESSAGE') throw new Error('UI_API_UNSUPPORTED');
-    if (!reply || reply.schemaVersion !== 1 || reply.requestId !== message.requestId) throw new Error('Could not reach Sprout. Retry the connection.');
+    if (!reply || reply.schemaVersion !== 1 || reply.requestId !== message.requestId) throw new Error('Could not reach Posie. Retry the connection.');
     if (!reply.ok) throw new Error(reply.error.message);
     return reply.data;
   }

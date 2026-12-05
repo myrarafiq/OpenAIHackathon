@@ -14,8 +14,8 @@ function trusted(sender: chrome.runtime.MessageSender) {
 }
 function failure(error: unknown): SproutError {
   return error instanceof Error && error.message === 'INVALID_MESSAGE'
-    ? { code: 'INVALID_MESSAGE', message: 'Sprout could not apply that change. Check the settings and try again.', retryable: false }
-    : { code: 'STORAGE_UNAVAILABLE', message: 'Sprout could not access local settings. Try again.', retryable: true };
+    ? { code: 'INVALID_MESSAGE', message: 'Posie could not apply that change. Check the settings and try again.', retryable: false }
+    : { code: 'STORAGE_UNAVAILABLE', message: 'Posie could not access local settings. Try again.', retryable: true };
 }
 export function registerRuntimeTransport(service = new RuntimeService(chrome.storage.local)) {
   chrome.runtime.onMessage.addListener((message: unknown, sender, reply) => {
