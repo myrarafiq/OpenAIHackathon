@@ -1,3 +1,5 @@
+import { appendActivity, JOURNAL_KEY, validJournal, ACTIVITY_CUTOFF_KEY } from './activity-journal';
+import type { Journal } from './activity-journal';
 import type { RuntimeRequest, RuntimeSnapshot, SproutSettings } from '../contracts';
 import { PET_KEY, parsePet } from '../contracts/preferences';
 import { isRuntimeRequest, validSettingsPatch } from '../contracts/runtime-validation';
@@ -5,7 +7,7 @@ import { defaultSettings, foundationSummary } from '../platform/defaults';
 
 export const SETTINGS_KEY = 'sprout.settings.v1';
 // Reserved production keys for A3/A4. Never clear arbitrary extension storage.
-export const ACTIVITY_KEYS = ['sprout.records.v1', 'sprout.tips.v1'];
+export const ACTIVITY_KEYS = ['sprout.records.v1', 'sprout.tips.v1', JOURNAL_KEY];
 type Storage = { get(keys: string[]): Promise<Record<string, unknown>>; set(items: Record<string, unknown>): Promise<unknown>; remove(keys: string[]): Promise<unknown> };
 
 export class RuntimeService {
@@ -49,11 +51,23 @@ export class RuntimeService {
     const snapshot = await this.read();
     for (const listener of this.listeners) { try { listener(structuredClone(snapshot)); } catch { this.listeners.delete(listener); } }
   }
-  execute(request: RuntimeRequest): Promise<unknown> {
+  execute(request: RuntimeRequest, context?: { tabId: number }): Promise<unknown> {
     return this.serial(async () => {
       if (!isRuntimeRequest(request)) throw new Error('INVALID_MESSAGE');
       const current = await this.read();
       switch (request.type) {
+        case 'ACTIVITY_EVENT': {
+          if (!context || !Number.isSafeInteger(context.tabId) || context.tabId < 0) throw new Error('INVALID_MESSAGE');
+          const stored = await this.storage.get([JOURNAL_KEY, ACTIVITY_CUTOFF_KEY]);
+          const cutoff = stored[ACTIVITY_CUTOFF_KEY];
+          if (typeof cutoff === 'number' && request.event.observedAt <= cutoff) return { disposition: 'paused' };
+          const journal = stored[JOURNAL_KEY] as Journal | undefined;
+          if (stored[JOURNAL_KEY] !== undefined && !validJournal(stored[JOURNAL_KEY])) throw new Error('STORAGE_UNAVAILABLE');
+          const result = appendActivity(journal ?? { schemaVersion: 1, entries: [] }, request.event, context.tabId,
+            current.settings.enabled && current.settings.onboardingCompleted);
+          if (result.changed) await this.storage.set({ [JOURNAL_KEY]: result.journal });
+          return result.receipt;
+        }
         case 'GET_SETTINGS': return current.settings;
         case 'GET_RUNTIME_SNAPSHOT': return current;
         case 'GET_CAPABILITIES': return {observationControl:true,subscriptions:true,activeTabSession:false,orderedAttempts:false};
@@ -72,8 +86,10 @@ export class RuntimeService {
           await this.broadcast(); return next;
         }
         case 'CLEAR_LOCAL_DATA':
+          await this.storage.set({ [ACTIVITY_CUTOFF_KEY]: Date.now() });
           await this.storage.remove(ACTIVITY_KEYS); await this.broadcast(); return null;
         case 'RESET_EXTENSION':
+          await this.storage.set({ [ACTIVITY_CUTOFF_KEY]: Date.now() });
           await this.storage.remove([...ACTIVITY_KEYS, PET_KEY, SETTINGS_KEY]); await this.broadcast(); return null;
       }
     });

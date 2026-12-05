@@ -36,7 +36,7 @@ unavailable production estimates. The separate Chrome demo is unchanged.
 
 ## Runtime integration still required
 
-After activity transport PR #12 merges, the worker should validate stored state
+Activity transport PR #12 is merged. The worker still needs to validate stored state
 before passing it here, serialize load/reduce/save transactions, and persist the
 returned ledger alongside the accepted journal event before acknowledging or
 broadcasting it. Storage errors must retain the prior committed snapshot. No
