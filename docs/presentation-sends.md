@@ -9,3 +9,5 @@ This is submission intent, not confirmed completion or actual electricity. A poi
 Totals stay in memory and reset on refresh. The popup has a separate zero snapshot; use the in-page panel for this interaction. Manual sample controls remain available under Session controls. No activity is persisted or transmitted.
 
 Reload Sprout at chrome://extensions, refresh ChatGPT, and confirm Build 3 in the panel footer. Click Send: expect 0.3 Wh. A second send should show 0.6 Wh. Check Enter, Shift+Enter, pause, and rapid duplicate signals. Browser fixture success is not a substitute for checking the installed extension on ChatGPT.
+
+Live Chrome check: Sohaila confirmed Build 3 changed from 0 Wh to 0.3 Wh after clicking Send on ChatGPT. This validates the in-page submission-action presentation; it does not validate completed-response accounting or popup synchronization.
