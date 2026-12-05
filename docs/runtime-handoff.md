@@ -1,6 +1,6 @@
 # Shared UI/runtime handoff
 
-This is the proposed integration contract for Builder A (Sohaila) and Builder B (Myra). Both builders should review before treating S2 as agreed. Existing runtime contracts remain compatible.
+S2 handoff agreed: Sohaila confirmed Myra’s review and agreement on December 5, 2026. The settings/preference/subscription integration is implemented. Existing read-only clients remain compatible; new capabilities are optional additive methods. See [s2-verification.md](s2-verification.md) for exact APIs, limits, evidence and the pending installed-Chrome checklist.
 
 ## Ownership and transport
 
@@ -8,12 +8,12 @@ This is the proposed integration contract for Builder A (Sohaila) and Builder B 
 - Background owns validated events, session/tab identity from the sender, consent, serialized accounting/storage, and production settings writes.
 - UI reads `SessionSummary` and `SproutSettings` through `PlatformClient`. The companion mounts exactly once in `#sprout-extension-root` with Shadow DOM styling. Page adapter callbacks remain in the adapter bootstrap.
 - Real observation requires both `enabled` and `onboardingCompleted`. Pause interrupts active tracking, then resume establishes a fresh baseline. UI must await successful background responses before presenting persisted enablement.
-- Keep `GET_SUMMARY` and `GET_SETTINGS` compatible. Next additive messages: `UPDATE_SETTINGS` with an allowlisted patch, `CLEAR_LOCAL_DATA`, and summary/settings subscriptions. Retain schema version, correlation ID, structured errors, and sender validation. Settings changes must reach all content scripts so the adapter’s enablement changes immediately.
+- Keep `GET_SUMMARY` and `GET_SETTINGS` compatible. Implemented additive messages: `UPDATE_SETTINGS` with an allowlisted patch, `CLEAR_LOCAL_DATA`, `RESET_EXTENSION`, `GET_PET_PREFERENCES`, `UPDATE_PET_PREFERENCES`, and snapshot subscriptions via the `sprout.runtime.v1` port. Retain schema version, correlation ID, structured errors, and sender validation. Settings changes must reach all content scripts so the adapter’s enablement changes immediately.
 - Subscribe through runtime ports with an initial snapshot; broadcast committed summaries/settings after writes. UI disconnects on unmount; reconnect returns a fresh snapshot. Mark observation unavailable on connection failure and preserve prior recorded totals. No polling is needed.
 
 ## Pet preferences
 
-The existing prototype uses `sprout.petPreferences.v1` in extension local storage for name, coat, accessory and normalized viewport position. This is separate from activity records. Move writes behind the background settings API before production integration; preserve/migrate this key, validate values, serialize patches, and avoid overwriting one field with a stale snapshot from another tab. Keep appearance when clearing activity; a full reset may clear both. The preview’s localStorage is separate from extension storage.
+The existing prototype uses `sprout.petPreferences.v1` in extension local storage for name, coat, accessory and normalized viewport position. This is separate from activity records. Writes now run behind the background API: the existing key is retained, legacy values are normalized, and allowlisted partial patches are serialized against the latest stored preferences so unrelated tab edits survive. Keep appearance when clearing activity; a full reset may clear both. The preview’s localStorage is separate from extension storage.
 
 ## Coverage and status
 
@@ -40,4 +40,4 @@ Automated reducer/transport tests cover the accounting and sender boundary. This
 
 ## Remaining shared work
 
-S2 needs both builders’ review and the production settings/subscription implementation. S3’s synthetic path is implemented here, but the installed-Chrome rehearsal is pending. Full A3 production accounting (retention, local dates, tab sessions, crash recovery, unsupported coverage and multi-tab writes) is still Builder A’s milestone. The rehearsal reducer is deliberately separate and is not a replacement for that implementation.
+S2 agreement and technical integration are complete; installed-Chrome multi-tab verification remains pending. Production activity accounting, active-tab session lookup and real-record deletion reconciliation remain separate A2/A3/A4 work. S3’s synthetic path is implemented here, but the installed-Chrome rehearsal is pending. Full A3 production accounting (retention, local dates, tab sessions, crash recovery, unsupported coverage and multi-tab writes) is still Builder A’s milestone. The rehearsal reducer is deliberately separate and is not a replacement for that implementation.

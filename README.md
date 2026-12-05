@@ -8,7 +8,7 @@ Sprout is designed to be calm, useful, and easy to ignore when you need to focus
 
 ## Project status
 
-The extension foundation, expressive pixel mascot, draggable Shadow DOM companion, session-panel and toolbar-popup UI, isolated background rehearsal, and developer adapter-validation build are integrated. The adapter has automated baseline/lifecycle checks; live ChatGPT completion signals remain unvalidated. **Production consent controls, event transport, accounting, settings mutations, and subscriptions remain unfinished.** Normal observation is off. See [docs/TODO.md](docs/TODO.md) for completed implementation and pending validation.
+The extension foundation, expressive pixel mascot, draggable Shadow DOM companion, session-panel and toolbar-popup UI, isolated background rehearsal, and developer adapter-validation build are integrated. The adapter has automated baseline/lifecycle checks; live ChatGPT completion signals remain unvalidated. **Production event transport and energy accounting remain unfinished.** S2 adds explicit consent/settings controls, serialized preference writes and live runtime snapshots. Observation defaults off; enabling the preference does not make an energy estimate available. See [docs/TODO.md](docs/TODO.md) for completed implementation and pending validation.
 
 ## What Sprout aims to provide
 
@@ -60,7 +60,7 @@ Follow the [validation instructions and live checklist](docs/adapter-validation.
 
 1. Run `npm run build`.
 2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select this repository's `dist` folder.
-3. Open the Sprout toolbar popup to see Today, Session, Settings, and Method. It uses the read-only runtime client; observation remains off. Open the extension popup URL with `?rehearsal` for the separate labeled background demo.
+3. Open the Sprout toolbar popup to see Today, Session, Settings, and Method. It uses the runtime snapshot client; observation defaults off and accounting is explicitly unavailable. Open the extension popup URL with `?rehearsal` for the separate labeled background demo.
 4. Open or reload `https://chatgpt.com/`. The fixed Sprout companion should appear above the composer area. In DevTools Elements, locate `#sprout-extension-root` and its isolated shadow root.
 5. After rebuilding, click **Reload** on the extension card, then reload ChatGPT. Inspect the extension card and service worker console for errors.
 
@@ -70,11 +70,11 @@ Only the `storage` permission is requested. The content script is restricted to 
 
 - Import `PlatformClient` and the PRD data types from `src/contracts/`.
 - Use `createMockClient` from `src/platform/mock-client.ts` in fixture-driven UI work. It accepts summary/settings overrides, returns isolated copies, always sets `demo: true`, and never touches storage.
-- Use `createChromeClient` from `src/platform/chrome-client.ts` in the extension. Both clients currently expose `getSummary()` and `getSettings()`.
+- Use `createChromeClient` from `src/platform/chrome-client.ts` in the extension. Both clients preserve `getSummary()` and `getSettings()` and add settings/preferences mutations, snapshot subscriptions, clear and reset. See [S2 verification](docs/s2-verification.md).
 - For example: `createMockClient({ summary: { observationStatus: 'unavailable' } })`.
 - `popup.html` opens the product popup in `src/ui/Popup.tsx`. The isolated rehearsal remains available with `?rehearsal`; validation builds also expose the synthetic adapter fixture.
 - `src/adapter/content.ts` creates `#sprout-extension-root` with an open shadow root and mounts the current companion UI there. Pet appearance preferences use a separate namespaced key in extension local storage and sync across ChatGPT tabs.
-- Activity/settings mutations, update subscriptions, consent, and real accounting are deliberately pending. Review the initial contracts together before building those integrations; subsequent contract changes should be additive.
+- S2 settings/preferences writes and snapshot subscriptions are implemented and agreed. Activity-event transport and production accounting remain pending. Subsequent contract changes should remain additive.
 
 ### Local preview
 
@@ -82,7 +82,7 @@ Run `npm run dev` and open the printed local URL followed by `/popup.html`. Outs
 
 ### Builder A milestone
 
-The baseline/lifecycle adapter and isolated developer validation mode are implemented. Next validate the installed extension against ChatGPT and implement consent-gated activity/status transport, authoritative production accounting, and settings/subscriptions. The isolated synthetic rehearsal already deduplicates completion at 0.3 Wh; it is not production accounting. Normal read-only summaries remain scaffold defaults.
+The baseline/lifecycle adapter and isolated developer validation mode are implemented. Next validate the installed extension against ChatGPT and implement consent-gated activity/status transport and authoritative production accounting. S2 settings/preferences/subscriptions are implemented; their two-tab installed-Chrome verification remains pending. The isolated synthetic rehearsal already deduplicates completion at 0.3 Wh; it is not production accounting. Normal read-only summaries remain scaffold defaults.
 
 The PRD calls for a local demo mode that is always labeled **Demo**, uses separate or no persistence, and never mixes simulated activity with live totals. It also calls for real-browser checks of supported ChatGPT workflows and honest documentation of unsupported cases.
 
@@ -102,7 +102,7 @@ See [docs/runtime-handoff.md](docs/runtime-handoff.md) for the proposed S2 hando
 
 ## B3 panel and toolbar popup
 
-The toolbar popup now opens the product summary UI: Today, Session, Settings, and Method. Run `npm run dev` and open `/popup.html` for a clearly labeled demo using the mock client. Installed Chrome uses the read-only runtime client. Refresh totals requests a fresh snapshot; live updates, active-tab session lookup, and observation mutations await Builder A’s runtime APIs. Pause is visibly unavailable with an explanation. Settings currently displays stored values.
+The toolbar popup now opens the product summary UI: Today, Session, Settings, and Method. Run `npm run dev` and open `/popup.html` for a clearly labeled demo using the mock client. Installed Chrome uses initial and committed runtime snapshots. Refresh reconnects the subscription. Consent, observation preferences, tips/theme and confirmed data controls use the background API. Live activity accounting and active-tab session lookup remain pending; no active accounting or known-zero claim is made from an enabled preference.
 
 The companion panel shares the energy display and grouped activity marks. The runtime exposes counts only, so marks are grouped by status and capped at 12 per group with full text counts; they do not imply chronology or measured differences.
 

@@ -1,3 +1,5 @@
+import type { PetPatch, PetPreferences } from './preferences';
+export type { PetPatch, PetPreferences } from './preferences';
 export type Workload = 'text' | 'unsupported' | 'unknown';
 
 export type ActivityEvent = {
@@ -95,4 +97,23 @@ export type SproutResponse<T> = {
 export interface PlatformClient {
   getSummary(): Promise<SessionSummary>;
   getSettings(): Promise<SproutSettings>;
+  // Optional additions preserve existing read-only fixture clients.
+  updateSettings?(patch: SettingsPatch): Promise<SproutSettings>;
+  getPetPreferences?(): Promise<PetPreferences>;
+  updatePetPreferences?(patch: PetPatch): Promise<PetPreferences>;
+  subscribe?(onSnapshot: (snapshot: RuntimeSnapshot) => void, onError: (error: SproutError) => void): () => void;
+  clearLocalData?(): Promise<void>;
+  resetExtension?(): Promise<void>;
 }
+
+export type SettingsPatch = Partial<Pick<SproutSettings, 'enabled' | 'tipsEnabled' | 'theme' | 'onboardingCompleted'>>;
+export type RuntimeSnapshot = { revision: number; settings: SproutSettings; petPreferences: PetPreferences; summary: SessionSummary };
+export type RuntimeRequest = SproutRequest
+  | { schemaVersion: 1; requestId: string; type: 'UPDATE_SETTINGS'; patch: SettingsPatch }
+  | { schemaVersion: 1; requestId: string; type: 'GET_PET_PREFERENCES' }
+  | { schemaVersion: 1; requestId: string; type: 'UPDATE_PET_PREFERENCES'; patch: PetPatch }
+  | { schemaVersion: 1; requestId: string; type: 'CLEAR_LOCAL_DATA' | 'RESET_EXTENSION' };
+export type RuntimePush = { schemaVersion: 1; type: 'RUNTIME_SNAPSHOT'; snapshot: RuntimeSnapshot }
+  | { schemaVersion: 1; type: 'OPERATION_FAILED'; error: SproutError };
+export const RUNTIME_PORT = 'sprout.runtime.v1';
+export type RuntimeClient = Required<PlatformClient>;

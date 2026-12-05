@@ -4,15 +4,19 @@ import { createChromeClient } from '../platform/chrome-client';
 import { Companion, companionStyles } from '../ui/Companion';
 import { createChatGptAdapter } from './chatgpt';
 import { mountAdapterValidation } from './validation-panel';
+import { bindAdapterSettings } from './runtime-binding';
+import { defaultSettings } from '../platform/defaults';
 
 async function bootstrap() {
   if (document.getElementById('sprout-extension-root')) return;
   const client = createChromeClient();
-  const settings = await client.getSettings();
+  // Subscriptions deliver the committed initial settings; mount UI even if the
+  // worker is unavailable so its connection error and retry remain accessible.
+  const settings = defaultSettings();
   const host = document.createElement('div');
   host.id = 'sprout-extension-root';
   const shadow = host.attachShadow({ mode: 'open' });
-document.body.append(host);
+  document.body.append(host);
   // Validation is an explicitly started, isolated diagnostic surface. Normal
   // builds mount the companion and retain the production consent gate below.
   if (import.meta.env.MODE === 'adapter-validation') {
@@ -41,9 +45,12 @@ document.body.append(host);
     },
   });
   // Both checks are required: installing/reloading never constitutes consent.
-  // Current background defaults leave this off. Settings updates and retry UI
-  // will be wired through the platform client in the accounting increment.
-  adapter.setEnabled(settings.enabled && settings.onboardingCompleted);
+  // Snapshot updates apply changes in every tab; loss of the runtime port
+  // interrupts observation immediately and reconnection rebaselines.
+  bindAdapterSettings(client, adapter, settings, () => {
+    host.dataset.sproutObservation = 'unavailable';
+    host.dataset.sproutCoverage = 'runtime-disconnected';
+  });
 
 }
 

@@ -1,4 +1,5 @@
-import type { SessionSummary, SproutSettings } from '../contracts';
+import type { PlatformClient, SessionSummary, SproutSettings } from '../contracts';
+import { RuntimeSettings } from './RuntimeControls';
 export function MethodView({ summary }: { summary: SessionSummary | null }) {
   return <section className="support-view"><h2>How we estimate</h2>
     <p>These are estimates. Sprout cannot measure OpenAI’s actual electricity use.</p>
@@ -12,11 +13,11 @@ export function MethodView({ summary }: { summary: SessionSummary | null }) {
     <p>Normal use is local. Choosing a source link opens that external site. Method copy reviewed December 5, 2026.</p>
   </section>;
 }
-export function SettingsView({ settings }: { settings: SproutSettings | null }) {
+export function SettingsView({ settings, client }: { settings: SproutSettings | null; client?: PlatformClient }) {
   return <section className="support-view"><h2>Settings</h2><dl>
     <dt>Observation</dt><dd>{settings?.enabled ? 'Enabled' : 'Off'}</dd>
     <dt>Tips</dt><dd>{settings?.tipsEnabled ? 'On' : 'Off'}</dd>
     <dt>Theme</dt><dd>{settings?.theme ?? 'Unavailable'}</dd>
     <dt>Retention</dt><dd>30 days</dd>
-  </dl><p>Settings are currently read only. Observation controls will become available when the background settings API is connected.</p></section>;
+  </dl><RuntimeSettings settings={settings} client={client}/></section>;
 }

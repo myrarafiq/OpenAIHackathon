@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
-import type { PlatformClient, SessionSummary, SproutSettings } from '../contracts';
-import { DEFAULT_PET_PREFERENCES, getPetPreferences, setPetPreferences, subscribePetPreferences, type PetPreferences } from '../platform/pet-preferences';
+import type { PlatformClient } from '../contracts';
+import { DEFAULT_PET_PREFERENCES, type PetPreferences } from '../platform/pet-preferences';
 import { Pet } from './Pet';
+import { useRuntime } from './useRuntime';
+import { ObservationControl } from './RuntimeControls';
 import { EnergyView } from './EnergyView';
 import { MethodView, SettingsView } from './SupportViews';
 import energyStyles from './energy.css?inline';
@@ -32,9 +34,10 @@ function clampPosition(position: Position): Position {
 type CompanionProps = { client: PlatformClient };
 
 export function Companion({ client }: CompanionProps) {
-  const [summary, setSummary] = useState<SessionSummary | null>(null);
-  const [settings, setSettings] = useState<SproutSettings | null>(null);
-  const [preferences, setPreferences] = useState(DEFAULT_PET_PREFERENCES);
+  const {summary,settings,preferences,setPreferences,error,refresh} = useRuntime(client);
+  const [petError,setPetError] = useState('');
+  const [nameDraft,setNameDraft] = useState(preferences.name);
+  useEffect(()=>setNameDraft(preferences.name),[preferences.name]);
   const [position, setPosition] = useState<Position>(() => clampPosition(DEFAULT_PET_PREFERENCES.position));
   const positionRef = useRef(position);
   const [open, setOpen] = useState(false);
@@ -46,24 +49,9 @@ export function Companion({ client }: CompanionProps) {
   const draggedClickRef = useRef(false);
 
   useEffect(() => {
-    let active = true;
-    Promise.all([client.getSummary(), client.getSettings(), getPetPreferences()]).then(([nextSummary, nextSettings, pet]) => {
-      if (!active) return;
-      const nextPosition = clampPosition(pet.position);
-      setSummary(nextSummary); setSettings(nextSettings); setPreferences(pet); setPosition(nextPosition); positionRef.current = nextPosition;
-    }).catch(() => {
-      if (active) setSummary(current => current ?? {
-        sessionId: null, observationStatus: 'unavailable', generationStatus: 'idle',
-        session: { estimatedWh: null, eligibleCompletedAttempts: 0, interruptedAttempts: 0, unsupportedAttempts: 0, unknownAttempts: 0, coverage: 'none' },
-        today: { estimatedWh: null, eligibleCompletedAttempts: 0, interruptedAttempts: 0, unsupportedAttempts: 0, unknownAttempts: 0, coverage: 'none' },
-        activeProfileId: '', activeProfileVersion: '', demo: false,
-      });
-    });
-    const unsubscribe = subscribePetPreferences(next => {
-      if (active) { const nextPosition = clampPosition(next.position); setPreferences(next); setPosition(nextPosition); positionRef.current = nextPosition; }
-    });
-    return () => { active = false; unsubscribe(); };
-  }, [client]);
+    const next = clampPosition(preferences.position);
+    setPosition(next); positionRef.current = next;
+  }, [preferences.position.x, preferences.position.y]);
 
   useEffect(() => {
     if (!open) return;
@@ -136,12 +124,11 @@ export function Companion({ client }: CompanionProps) {
       : summary?.session.unknownAttempts ? 'Some activity could not be classified and is not included.' : '';
 
   async function updatePet(change: Partial<PetPreferences>) {
-    const next = { ...preferences, ...change };
-    if (change.position) next.position = clampPosition(change.position);
-    setPreferences(next);
-    if (change.position) { setPosition(next.position); positionRef.current = next.position; }
-    const stored = await setPetPreferences(next);
-    setPreferences(stored);
+    if (!client.updatePetPreferences) { setPetError('Pet settings are read only in this preview.'); return; }
+    const patch = { ...change, ...(change.position ? {position:clampPosition(change.position)} : {}) };
+    setPetError('');
+    try { const stored = await client.updatePetPreferences(patch); setPreferences(stored); }
+    catch { setPetError('Could not save your pet preferences. Try again.'); }
   }
 
   function moveTo(nextPosition: Position, persist = false) {
@@ -152,7 +139,7 @@ export function Companion({ client }: CompanionProps) {
   }
 
   function onPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
-    if (event.button !== 0) return;
+    if (!event.isTrusted || event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = { pointerId: event.pointerId, moved: false };
     draggedClickRef.current = false;
@@ -173,6 +160,7 @@ export function Companion({ client }: CompanionProps) {
   }
 
   function onWidgetKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (!event.isTrusted) return;
     const delta = 18;
     const steps: Record<string, Position> = {
       ArrowLeft: { x: position.x - delta / window.innerWidth, y: position.y },
@@ -195,20 +183,22 @@ export function Companion({ client }: CompanionProps) {
       </header>
       <nav className="surface-nav" aria-label="Companion views">{['session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
       {view === 'session' && summary && <EnergyView label={summary.demo ? 'Demo · This session' : 'This session'} energy={summary.session} trail/>}
-      {view === 'settings' && <SettingsView settings={settings}/>}
+      {view === 'settings' && <SettingsView settings={settings} client={client}/>}
       {view === 'method' && <MethodView summary={summary}/>}
-      <div className="surface-nav"><button disabled aria-describedby="companion-pause-note">{settings?.enabled ? 'Pause observation' : 'Observation off'}</button></div>
-      <p id="companion-pause-note" className="companion-note">Observation controls are awaiting the background settings connection.</p>
+      <div className="surface-nav"><ObservationControl client={client} settings={settings} onSetup={()=>setView('settings')}/></div>
+      <p id="companion-pause-note" className="companion-note">Observation preferences sync across tabs. Live accounting is unavailable.</p>
+      {error && <p role="alert">Connection unavailable. Previous totals are retained. <button onClick={refresh}>Try again</button></p>}
+      {petError && <p role="alert">{petError}</p>}
       <details className="companion-details">
         <summary>Make your pet yours ♡</summary>
         <div className="companion-form">
           <label htmlFor="sprout-pet-name">Pet name</label>
-          <input id="sprout-pet-name" maxLength={16} value={preferences.name} onChange={event => void updatePet({ name: event.target.value })} />
+          <input id="sprout-pet-name" maxLength={16} value={nameDraft} onChange={event => setNameDraft(event.target.value)} onBlur={event => {if(event.isTrusted)void updatePet({name:nameDraft});}} />
           <label htmlFor="sprout-pet-coat">Coat color</label>
-          <select id="sprout-pet-coat" value={preferences.coat} onChange={event => void updatePet({ coat: event.target.value as PetPreferences['coat'] })}>{coats.map(coat => <option key={coat.value} value={coat.value}>{coat.label}</option>)}</select>
+          <select id="sprout-pet-coat" value={preferences.coat} onChange={event => {if(event.isTrusted)void updatePet({ coat: event.target.value as PetPreferences['coat'] });}}>{coats.map(coat => <option key={coat.value} value={coat.value}>{coat.label}</option>)}</select>
           <label htmlFor="sprout-pet-accessory">Accessory</label>
-          <select id="sprout-pet-accessory" value={preferences.accessory} onChange={event => void updatePet({ accessory: event.target.value as PetPreferences['accessory'] })}><option value="flower">Daisy</option><option value="none">No accessory</option></select>
-          <p className="companion-note">Your pet’s look is saved on this device and shared across ChatGPT tabs.</p>
+          <select id="sprout-pet-accessory" value={preferences.accessory} onChange={event => {if(event.isTrusted)void updatePet({ accessory: event.target.value as PetPreferences['accessory'] });}}><option value="flower">Daisy</option><option value="none">No accessory</option></select>
+          <p className="companion-note">Pet name saves when you leave the field. In the extension, your pet’s look is saved on this device and shared across ChatGPT tabs. Demo preferences stay in memory.</p>
         </div>
       </details>
       <footer className="companion-foot"><span>Today <strong>{todayWh === null || todayWh === undefined ? '—' : `${displayWh(todayWh)} Wh`}</strong></span><span>Energy figures are estimates</span></footer>
