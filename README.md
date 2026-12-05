@@ -8,7 +8,7 @@ Sprout is designed to be calm, useful, and easy to ignore when you need to focus
 
 ## Project status
 
-The Builder A foundation is merged to `main` with TypeScript, React, Vite, and Chrome Manifest V3. This feature branch adds a fixed, kawaii in-page companion in the Shadow DOM, a moving-eye pet with name/coat/accessory choices, and fixture previews. Pet appearance is stored locally and shared across supported ChatGPT tabs. **Live activity detection, accounting, onboarding/consent controls, and the full product UI are still in progress.** Observation remains off in the foundation and no activity is recorded. The ordered Builder A/Builder B work plan is in [docs/TODO.md](docs/TODO.md); product context is in [AGENTS.md](AGENTS.md).
+The Builder A foundation is merged to `main` with TypeScript, React, Vite, and Chrome Manifest V3. This feature branch adds a fixed, draggable pixel-kawaii in-page companion in the Shadow DOM, cursor-following eyes, name/coat/accessory choices, and fixture previews. Pet appearance and position are stored locally and shared across supported ChatGPT tabs. **Live activity detection, accounting, onboarding/consent controls, and the full product UI are still in progress.** Observation remains off in the foundation and no activity is recorded. The ordered Builder A/Builder B work plan is in [docs/TODO.md](docs/TODO.md); product context is in [AGENTS.md](AGENTS.md).
 
 ## What Sprout aims to provide
 

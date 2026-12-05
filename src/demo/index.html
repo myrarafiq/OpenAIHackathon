@@ -62,15 +62,13 @@
         <section class="sprout-panel" id="sprout-panel" aria-labelledby="panel-title">
           <header class="panel-header">
             <div class="panel-brand">
-              <svg class="pet-face panel-pet" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-                <path class="pet-stem" d="M32 22c-3-8-1-13 4-15 2 6 1 10-4 15Zm-1 0c-7-3-9-7-6-12 5 2 7 6 6 12Z"/>
-                <path class="pet-stem-line" d="M32 18v8"/>
-                <circle class="pet-coat" cx="32" cy="39" r="21"/>
-                <g class="pet-eye"><ellipse class="pet-sclera" cx="25" cy="38" rx="4.5" ry="5.3"/><circle class="pet-pupil" data-base-x="25" data-base-y="38" cx="25" cy="38" r="2.5"/><circle class="pet-glint" cx="26" cy="36.5" r=".8"/></g>
-                <g class="pet-eye"><ellipse class="pet-sclera" cx="39" cy="38" rx="4.5" ry="5.3"/><circle class="pet-pupil" data-base-x="39" data-base-y="38" cx="39" cy="38" r="2.5"/><circle class="pet-glint" cx="40" cy="36.5" r=".8"/></g>
-                <path class="pet-blush" d="M16 44c2-2 5-2 7 0m18 0c2-2 5-2 7 0"/>
-                <path class="pet-mouth" d="M29 46c2 2 4 2 6 0"/>
-                <g class="pet-accessory" data-accessory="flower"><circle cx="49" cy="20" r="3.5"/><circle cx="54" cy="20" r="3.5"/><circle cx="51.5" cy="16" r="3.5"/><circle cx="51.5" cy="24" r="3.5"/><circle class="flower-center" cx="51.5" cy="20" r="2.6"/></g>
+              <svg class="pet-face panel-pet" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+                <path class="pet-leaves" d="M14 12h-2v-2h-2V6h4v2h2v4Zm2-1h2V9h2V5h-4v2h-2v3h2Z"/><path class="pet-stem" d="M15 10h2v4h-2z"/>
+                <path class="pet-outline" d="M10 12h12v2h4v4h2v8h-2v4h-4v2H8v-2H6v-4H4v-8h2v-4h4z"/><path class="pet-coat" d="M10 14h12v2h4v4h-2v6h-4v2H10v-2H8v-4H6v-6h2v-2h2z"/>
+                <g class="pet-eye"><path class="pet-sclera" d="M9 18h6v6H9z"/><rect class="pet-pupil" data-base-x="11.5" data-base-y="21" data-home-x="10" data-home-y="19" x="10" y="19" width="3" height="4"/><path class="pet-glint" d="M10 19h1v1h-1z"/></g>
+                <g class="pet-eye"><path class="pet-sclera" d="M19 18h6v6h-6z"/><rect class="pet-pupil" data-base-x="21.5" data-base-y="21" data-home-x="20" data-home-y="19" x="20" y="19" width="3" height="4"/><path class="pet-glint" d="M20 19h1v1h-1z"/></g>
+                <path class="pet-blush" d="M6 25h3v1H6zm17 0h3v1h-3z"/><path class="pet-mouth" d="M14 26h2v1h2v-1h1v2h-2v1h-2v-1h-1z"/>
+                <g class="pet-accessory" data-accessory="flower"><path d="M25 10h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/><path class="flower-center" d="M25 12h2v2h-2z"/></g>
               </svg>
               <div><h2 id="panel-title"><span id="pet-name-display">Sprout</span> says hi!</h2><p><span class="status-dot"></span><span data-status-text>Session estimate</span></p></div>
             </div>
@@ -113,18 +111,16 @@
           </footer>
         </section>
 
-        <button class="sprout-widget" id="sprout-widget" type="button" aria-label="Toggle Sprout panel" aria-controls="sprout-panel" aria-expanded="true" data-status="active">
-          <svg class="pet-face widget-pet" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-            <path class="pet-stem" d="M32 22c-3-8-1-13 4-15 2 6 1 10-4 15Zm-1 0c-7-3-9-7-6-12 5 2 7 6 6 12Z"/>
-            <path class="pet-stem-line" d="M32 18v8"/>
-            <circle class="pet-coat" cx="32" cy="39" r="21"/>
-            <g class="pet-eye"><ellipse class="pet-sclera" cx="25" cy="38" rx="4.5" ry="5.3"/><circle class="pet-pupil" data-base-x="25" data-base-y="38" cx="25" cy="38" r="2.5"/><circle class="pet-glint" cx="26" cy="36.5" r=".8"/></g>
-            <g class="pet-eye"><ellipse class="pet-sclera" cx="39" cy="38" rx="4.5" ry="5.3"/><circle class="pet-pupil" data-base-x="39" data-base-y="38" cx="39" cy="38" r="2.5"/><circle class="pet-glint" cx="40" cy="36.5" r=".8"/></g>
-            <path class="pet-blush" d="M16 44c2-2 5-2 7 0m18 0c2-2 5-2 7 0"/>
-            <path class="pet-mouth" d="M29 46c2 2 4 2 6 0"/>
-            <g class="pet-accessory" data-accessory="flower"><circle cx="49" cy="20" r="3.5"/><circle cx="54" cy="20" r="3.5"/><circle cx="51.5" cy="16" r="3.5"/><circle cx="51.5" cy="24" r="3.5"/><circle class="flower-center" cx="51.5" cy="20" r="2.6"/></g>
+        <button class="sprout-widget" id="sprout-widget" type="button" aria-label="Toggle Sprout panel; drag to move" title="Click to open; drag to move" aria-controls="sprout-panel" aria-expanded="true" data-status="active">
+          <svg class="pet-face widget-pet" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+            <path class="pet-leaves" d="M14 12h-2v-2h-2V6h4v2h2v4Zm2-1h2V9h2V5h-4v2h-2v3h2Z"/><path class="pet-stem" d="M15 10h2v4h-2z"/>
+            <path class="pet-outline" d="M10 12h12v2h4v4h2v8h-2v4h-4v2H8v-2H6v-4H4v-8h2v-4h4z"/><path class="pet-coat" d="M10 14h12v2h4v4h-2v6h-4v2H10v-2H8v-4H6v-6h2v-2h2z"/>
+            <g class="pet-eye"><path class="pet-sclera" d="M9 18h6v6H9z"/><rect class="pet-pupil" data-base-x="11.5" data-base-y="21" data-home-x="10" data-home-y="19" x="10" y="19" width="3" height="4"/><path class="pet-glint" d="M10 19h1v1h-1z"/></g>
+            <g class="pet-eye"><path class="pet-sclera" d="M19 18h6v6h-6z"/><rect class="pet-pupil" data-base-x="21.5" data-base-y="21" data-home-x="20" data-home-y="19" x="20" y="19" width="3" height="4"/><path class="pet-glint" d="M20 19h1v1h-1z"/></g>
+            <path class="pet-blush" d="M6 25h3v1H6zm17 0h3v1h-3z"/><path class="pet-mouth" d="M14 26h2v1h2v-1h1v2h-2v1h-2v-1h-1z"/>
+            <g class="pet-accessory" data-accessory="flower"><path d="M25 10h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/><path class="flower-center" d="M25 12h2v2h-2z"/></g>
           </svg>
-          <span class="widget-reading"><strong data-name-widget>Sprout</strong><i aria-hidden="true">·</i><strong data-bind="wh">0.9</strong><span>Wh</span><i aria-hidden="true">·</i><span data-status-text>Session estimate</span></span>
+          <span class="widget-reading"><strong data-bind="wh">0.9</strong><span> Wh</span></span>
           <span class="widget-chevron" aria-hidden="true">⌃</span>
         </button>
       </aside>

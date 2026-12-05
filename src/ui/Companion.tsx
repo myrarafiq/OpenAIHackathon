@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type { PlatformClient, SessionSummary, SproutSettings } from '../contracts';
 import { DEFAULT_PET_PREFERENCES, getPetPreferences, setPetPreferences, subscribePetPreferences, type PetPreferences } from '../platform/pet-preferences';
 import { Pet } from './Pet';
@@ -13,21 +14,39 @@ function displayWh(value: number | null): string {
   return value === null ? '—' : new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value);
 }
 
+type Position = PetPreferences['position'];
+function clampPosition(position: Position): Position {
+  const width = Math.max(window.innerWidth, 1);
+  const height = Math.max(window.innerHeight, 1);
+  const xPad = Math.min(.49, 48 / width);
+  const yPad = Math.min(.49, 48 / height);
+  return {
+    x: Math.min(1 - xPad, Math.max(xPad, position.x)),
+    y: Math.min(1 - yPad, Math.max(yPad, position.y)),
+  };
+}
+
 type CompanionProps = { client: PlatformClient };
 
 export function Companion({ client }: CompanionProps) {
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [settings, setSettings] = useState<SproutSettings | null>(null);
   const [preferences, setPreferences] = useState(DEFAULT_PET_PREFERENCES);
+  const [position, setPosition] = useState<Position>(() => clampPosition(DEFAULT_PET_PREFERENCES.position));
+  const positionRef = useRef(position);
   const [open, setOpen] = useState(false);
   const widgetRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ pointerId: number; moved: boolean } | null>(null);
+  const draggedClickRef = useRef(false);
 
   useEffect(() => {
     let active = true;
     Promise.all([client.getSummary(), client.getSettings(), getPetPreferences()]).then(([nextSummary, nextSettings, pet]) => {
       if (!active) return;
-      setSummary(nextSummary); setSettings(nextSettings); setPreferences(pet);
+      const nextPosition = clampPosition(pet.position);
+      setSummary(nextSummary); setSettings(nextSettings); setPreferences(pet); setPosition(nextPosition); positionRef.current = nextPosition;
     }).catch(() => {
       if (active) setSummary(current => current ?? {
         sessionId: null, observationStatus: 'unavailable', generationStatus: 'idle',
@@ -36,7 +55,9 @@ export function Companion({ client }: CompanionProps) {
         activeProfileId: '', activeProfileVersion: '', demo: false,
       });
     });
-    const unsubscribe = subscribePetPreferences(next => { if (active) setPreferences(next); });
+    const unsubscribe = subscribePetPreferences(next => {
+      if (active) { const nextPosition = clampPosition(next.position); setPreferences(next); setPosition(nextPosition); positionRef.current = nextPosition; }
+    });
     return () => { active = false; unsubscribe(); };
   }, [client]);
 
@@ -49,12 +70,43 @@ export function Companion({ client }: CompanionProps) {
     return () => document.removeEventListener('keydown', handleKey);
   }, [open]);
 
+  useLayoutEffect(() => {
+    if (!open) return;
+    const placePanel = () => {
+      const panel = panelRef.current;
+      const widget = widgetRef.current;
+      if (!panel || !widget) return;
+      const bounds = widget.getBoundingClientRect();
+      const panelBounds = panel.getBoundingClientRect();
+      const left = Math.max(10, Math.min(window.innerWidth - panelBounds.width - 10,
+        bounds.left + bounds.width / 2 - panelBounds.width / 2));
+      let top = bounds.top - panelBounds.height - 12;
+      if (top < 10) top = bounds.bottom + 12;
+      top = Math.max(10, Math.min(window.innerHeight - panelBounds.height - 10, top));
+      panel.style.left = `${left}px`;
+      panel.style.top = `${top}px`;
+    };
+    placePanel();
+    window.addEventListener('resize', placePanel);
+    return () => window.removeEventListener('resize', placePanel);
+  }, [open, position]);
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const visibility = () => root.dataset.hidden = String(document.hidden);
     document.addEventListener('visibilitychange', visibility);
     return () => document.removeEventListener('visibilitychange', visibility);
+  }, []);
+
+  useEffect(() => {
+    const resize = () => {
+      const nextPosition = clampPosition(positionRef.current);
+      positionRef.current = nextPosition;
+      setPosition(nextPosition);
+    };
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
   }, []);
 
   const status = summary?.observationStatus ?? 'paused';
@@ -74,13 +126,57 @@ export function Companion({ client }: CompanionProps) {
       : summary?.session.unknownAttempts ? 'Some activity could not be classified and is not included.' : '';
 
   async function updatePet(change: Partial<PetPreferences>) {
-    const next = await setPetPreferences({ ...preferences, ...change });
+    const next = { ...preferences, ...change };
+    if (change.position) next.position = clampPosition(change.position);
     setPreferences(next);
+    if (change.position) { setPosition(next.position); positionRef.current = next.position; }
+    const stored = await setPetPreferences(next);
+    setPreferences(stored);
+  }
+
+  function moveTo(nextPosition: Position, persist = false) {
+    const next = clampPosition(nextPosition);
+    setPosition(next);
+    positionRef.current = next;
+    if (persist) void updatePet({ position: next });
+  }
+
+  function onPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { pointerId: event.pointerId, moved: false };
+    draggedClickRef.current = false;
+  }
+
+  function onPointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (!dragRef.current || dragRef.current.pointerId !== event.pointerId || event.buttons === 0) return;
+    dragRef.current.moved = true;
+    draggedClickRef.current = true;
+    moveTo({ x: event.clientX / Math.max(window.innerWidth, 1), y: event.clientY / Math.max(window.innerHeight, 1) });
+  }
+
+  function onPointerUp(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (!dragRef.current || dragRef.current.pointerId !== event.pointerId) return;
+    const moved = dragRef.current.moved;
+    dragRef.current = null;
+    if (moved) void updatePet({ position: positionRef.current });
+  }
+
+  function onWidgetKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    const delta = 18;
+    const steps: Record<string, Position> = {
+      ArrowLeft: { x: position.x - delta / window.innerWidth, y: position.y },
+      ArrowRight: { x: position.x + delta / window.innerWidth, y: position.y },
+      ArrowUp: { x: position.x, y: position.y - delta / window.innerHeight },
+      ArrowDown: { x: position.x, y: position.y + delta / window.innerHeight },
+    };
+    if (event.key in steps) { event.preventDefault(); moveTo(steps[event.key], true); }
   }
 
   const todayWh = summary?.today.estimatedWh;
-  return <div className="companion-root" data-theme={isDark ? 'dark' : 'light'} ref={rootRef}>
-    {open && <section id="companion-panel" className="companion-panel" aria-labelledby="companion-title">
+  return <div className="companion-root" data-theme={isDark ? 'dark' : 'light'} ref={rootRef}
+    style={{ left: `${position.x * window.innerWidth - 44}px`, top: `${position.y * window.innerHeight - 44}px` }}>
+    <section id="companion-panel" ref={panelRef} className="companion-panel" aria-labelledby="companion-title" hidden={!open}>
       <header className="companion-head">
         <div className="companion-identity"><Pet preferences={preferences} status={summary?.generationStatus === 'generating' ? 'thinking' : status === 'paused' ? 'paused' : 'idle'} />
           <div><h2 id="companion-title">{preferences.name} says hi!</h2><p><span className="companion-dot" aria-hidden="true" />{statusLabel}</p></div>
@@ -108,10 +204,15 @@ export function Companion({ client }: CompanionProps) {
         </div>
       </details>
       <footer className="companion-foot"><span>Today <strong>{todayWh === null || todayWh === undefined ? '—' : `${displayWh(todayWh)} Wh`}</strong></span><span>Energy figures are estimates</span></footer>
-    </section>}
-    <button ref={widgetRef} className="companion-widget" type="button" aria-label={`Open ${preferences.name} companion panel`} aria-controls="companion-panel" aria-expanded={open} onClick={() => setOpen(value => !value)}>
+    </section>
+    <button ref={widgetRef} className="companion-widget" type="button"
+      aria-label={`${preferences.name} companion. Click to open its panel, drag to move. Use arrow keys to move when focused.`}
+      aria-controls="companion-panel" aria-expanded={open} title="Click for Sprout; drag to move"
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp} onKeyDown={onWidgetKeyDown}
+      onClick={() => { if (draggedClickRef.current) { draggedClickRef.current = false; return; } setOpen(value => !value); }}>
       <Pet preferences={preferences} className="widget-pet" status={summary?.generationStatus === 'generating' ? 'thinking' : status === 'paused' ? 'paused' : 'idle'} />
-      <span className="companion-reading"><strong>{preferences.name}</strong><span aria-hidden="true">·</span><strong>{displayWh(value)} Wh</strong></span><span className="companion-chevron" aria-hidden="true">⌃</span>
+      <span className="companion-reading"><strong>{displayWh(value)} Wh</strong></span>
     </button>
   </div>;
 }

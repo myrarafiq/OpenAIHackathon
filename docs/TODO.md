@@ -19,8 +19,8 @@ Work through the P0 items in order. Aim for one focused pull request per numbere
 
 ## Builder B — Myra (product experience and guidance)
 
-- [ ] **B1 — Build the kawaii Sprout companion and visual foundation** (current branch): cohesive kawaii design tokens; expressive local vector pet with eye tracking and blink; fixed compact companion and expanded panel; interactive UI fixtures. Keep the character calm and nonjudgmental.
-- [ ] **B2 — Finalize pet customization persistence integration**: the name/color/accessory UI and cross-tab local preference storage are prototyped on this branch; coordinate the storage path with Builder A, then add any settings controls, keyboard polish, and integration details needed so the same pet follows users across ChatGPT tabs and page navigation. Keep it docked inside the viewport and out of the composer’s way.
+- [ ] **B1 — Build the kawaii Sprout companion and visual foundation** (current branch): cohesive kawaii design tokens; expressive pixel-style pet with cursor-following eyes, blinking, and gentle motion; standalone character, fixed companion, expanded panel, and interactive UI fixtures. Keep the character calm and nonjudgmental.
+- [ ] **B2 — Finalize pet customization and persistence integration**: name/color/accessory controls and draggable position now persist in local extension storage and sync across ChatGPT tabs. Coordinate this preference path with Builder A, then polish keyboard positioning and verify persistence through page navigation. Keep the pet in the viewport and clear of the composer.
 - [ ] **B3 — Build the session panel and toolbar popup**: energy estimate, simple 10 W LED comparison, attempt trail, visible coverage, today/session totals, status states, pause/settings/method links.
 - [ ] **B4 — Build onboarding, settings, and methodology**: two-step enablement, local-privacy expectations, theme and tips controls, deletion confirmation, benchmark source/limitations, and electricity/carbon distinction.
 - [ ] **B5 — Add deterministic guidance and full fixture coverage**: one optional tip per session; never show during typing/streaming; ready, generating, completed, regenerating, interrupted, unsupported, paused, unavailable, error, theme, and reduced-motion fixtures.
@@ -34,7 +34,7 @@ Work through the P0 items in order. Aim for one focused pull request per numbere
 
 ## P1 (after P0 is stable)
 
-- [ ] Seven-day local history, optional session reflection, JSON export, manually reusable phrasing suggestions, rotating education cards, and adjustable persisted widget position.
+- [ ] Seven-day local history, optional session reflection, JSON export, manually reusable phrasing suggestions, and rotating education cards.
 
 ## Updating this list
 
