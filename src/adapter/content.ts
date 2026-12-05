@@ -1,5 +1,6 @@
 import { createChromeClient } from '../platform/chrome-client';
 import { createChatGptAdapter } from './chatgpt';
+import { mountAdapterValidation } from './validation-panel';
 
 async function bootstrap() {
   if (document.getElementById('sprout-extension-root')) return;
@@ -7,10 +8,14 @@ async function bootstrap() {
   const settings = await client.getSettings();
   const host = document.createElement('div');
   host.id = 'sprout-extension-root';
-  host.attachShadow({ mode: 'open' });
+  const shadow = host.attachShadow({ mode: 'open' });
   // Empty host reserves an isolated mount point for Builder B, with no layout
   // footprint or controls covering ChatGPT.
   document.body.append(host);
+  if (import.meta.env.MODE === 'adapter-validation') {
+    mountAdapterValidation(shadow);
+    return;
+  }
   host.dataset.sproutObservation = 'paused';
   host.dataset.sproutTextProfile = 'unvalidated';
   const adapter = createChatGptAdapter({

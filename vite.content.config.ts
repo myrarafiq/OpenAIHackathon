@@ -3,9 +3,13 @@ import { fileURLToPath } from 'node:url';
 
 // Manifest-declared content scripts are classic scripts, so bundle separately
 // as one IIFE with no imports or remote development runtime.
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   publicDir: false,
+  // Vite library builds preserve process.env by default. React must never
+  // expect Node globals in the browser when Builder B's UI is integrated.
+  define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   build: {
+    outDir: mode === 'adapter-validation' ? 'dist-validation' : 'dist',
     target: 'chrome120',
     emptyOutDir: false,
     lib: {
@@ -15,4 +19,4 @@ export default defineConfig({
       fileName: () => 'content.js',
     },
   },
-});
+}));

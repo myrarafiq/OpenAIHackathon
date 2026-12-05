@@ -9,6 +9,58 @@ The adapter does not send activity to the background or calculate energy yet.
 Its temporary mount-point attributes expose only status, a coverage reason, and
 the last lifecycle event kind. They contain no conversation data or identifiers.
 
+A separate developer validation build now provides explicit tab-only start/stop,
+retry, structural inspection, and a bounded in-memory log. This build does not
+change normal observation settings, send events to the background, persist
+activity, or calculate energy. Normal release builds omit its controls and fixture.
+
+## Run validation in Chrome
+
+1. Run `npm run build:validation` (use `npm.cmd` in PowerShell if needed).
+2. In `chrome://extensions`, temporarily disable other unpacked Sprout builds
+   so only one content script owns the mount point. Keep their files/data intact.
+3. Enable Developer mode, choose **Load unpacked**, and select `dist-validation`.
+   Its extension name is **Sprout — Adapter validation**. Use this folder rather
+   than `dist`; the normal build intentionally has no validation controls.
+4. Reload ChatGPT. Expand **Developer adapter check — off** at the top right.
+   It does not observe activity until you click **Start validation**. Collapse
+   the panel when it obstructs reading; collapse does not stop an active test.
+5. Click **Inspect structural signals** for an on-demand structural snapshot.
+   A missing composer/main or unavailable structure is a detector problem. Do
+   not alter storage or turn on the text-validation flag to work around it.
+6. Click **Start validation**, then use a non-sensitive test chat normally.
+   Opening existing history must not create attempt events. One observed send
+   should produce one `attempt_started`, then one `attempt_completed`. Workload
+   remains `unknown` for unvalidated ordinary-looking activity, and no Wh is shown.
+7. Test stopping, navigation, regeneration, and the remaining checklist below.
+   An explicit stop should produce `attempt_interrupted`, never a completion.
+   Use **Retry with fresh baseline** after a detector failure.
+8. Click **Stop validation** when finished. It interrupts any active attempt and
+   removes activity listeners. Reload also resets the panel to off and clears
+   its log. After testing, disable this build and re-enable your normal build.
+
+The latest 100 rows contain only local attempt aliases, lifecycle kinds, bounded
+state/coverage reasons, and workload categories. **Clear panel log** clears the
+display and structural snapshot; it does not stop observation or reset an active
+attempt. Neither log nor snapshot is exported, transmitted, or written to storage.
+The start button accepts trusted user input, not synthetic page-dispatched clicks.
+Structural inspection is a one-time user action and does not start observation.
+
+## Check the controls without ChatGPT
+
+The validation build's popup has **Open synthetic adapter fixture**. Alternatively,
+run `npm run dev` and open `/adapter-check.html` on the printed localhost URL.
+The page is always labeled **Demo — synthetic adapter check**. Start validation,
+click **Send message**, then **Finish fixture response** or **Stop generating**.
+**Replace fixture main** should make the detector unavailable until retry.
+The fixture does not read composer text or call an AI service. Its invented
+selectors exercise browser event handling, not compatibility with ChatGPT.
+
+On December 5, 2026, the local browser fixture verified trusted start/send,
+exactly one completion, explicit stop, main replacement/failure, one-click retry,
+stopping during generation, log clearing, restart without backfill, and reload to
+off, with no browser console errors observed. Live ChatGPT checks remain pending.
+
 The browser inspection on December 5, 2026 was read-only and logged out. It
 confirmed `main`, a composer `form`, `#mobile-composer-prompt`, and semantic button
 labels. No prompt was submitted. The signed-in desktop selectors, generation,
@@ -81,8 +133,9 @@ fixtures; it does not reproduce browser layout, native trusted events, or ChatGP
 Use a dedicated test chat and non-sensitive prompts chosen by the tester. Do not
 save or paste prompt/answer text into logs or bug reports. Record only scenario,
 pass/fail, lifecycle event counts, coverage reason, and tested Chrome version.
-Live testing requires the consent and diagnostic/event transport integration
-described above; changing storage directly is not a supported enablement path.
+Use the separate validation build and its explicit start control described above.
+Normal production onboarding, background event transport, and persisted totals
+remain separate unfinished work. Changing storage directly is not an enablement path.
 
 | Scenario | Expected result | Live result |
 | --- | --- | --- |

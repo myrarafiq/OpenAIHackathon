@@ -134,4 +134,15 @@ describe('DOM adapter ownership and cleanup', () => {
     expect(adapter.getState()).toEqual({ status: 'unavailable', reason: 'page-unavailable' });
     adapter.dispose();
   });
+
+  it('recovers from main replacement on a single explicit retry', async () => {
+    const adapter = createChatGptAdapter({ onEvent: () => {}, onState: () => {}, onCoverageGap: () => {} });
+    adapter.setEnabled(true);
+    document.body.innerHTML = shell;
+    await Promise.resolve(); await Promise.resolve();
+    expect(adapter.getState()).toMatchObject({ status: 'unavailable' });
+    adapter.retry();
+    expect(adapter.getState()).toEqual({ status: 'ready' });
+    adapter.dispose();
+  });
 });

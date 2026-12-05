@@ -162,6 +162,9 @@ export function createChatGptAdapter(options: AdapterOptions): PageAdapter {
     },
     retry() {
       if (disposed || !enabled) return;
+      // Bind a replacement root before retrying; otherwise flush would detect
+      // replacement after the fresh baseline and immediately fail it again.
+      flush();
       lifecycle.retry(page());
       flush();
     },
