@@ -114,6 +114,7 @@ export interface PlatformClient {
 export type SettingsPatch = Partial<Pick<SproutSettings, 'enabled' | 'tipsEnabled' | 'theme' | 'onboardingCompleted'>>;
 export type RuntimeSnapshot = { revision: number; settings: SproutSettings; petPreferences: PetPreferences; summary: SessionSummary; attempts?: StoredAttempt[] };
 export type RuntimeRequest = SproutRequest
+  | { schemaVersion: 1; requestId: string; type: 'ACTIVITY_EVENT'; event: ActivityEvent }
   | { schemaVersion: 1; requestId: string; type: 'UPDATE_SETTINGS'; patch: SettingsPatch }
   | { schemaVersion: 1; requestId: string; type: 'GET_PET_PREFERENCES' | 'GET_RUNTIME_SNAPSHOT' | 'GET_CAPABILITIES' }
   | { schemaVersion: 1; requestId: string; type: 'UPDATE_PET_PREFERENCES'; patch: PetPatch }

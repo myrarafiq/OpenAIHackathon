@@ -1,3 +1,4 @@
+import { createActivityDelivery, sendActivityEvent } from '../platform/activity-client';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createChromeClient } from '../platform/chrome-client';
@@ -33,6 +34,18 @@ async function bootstrap() {
   createRoot(mount).render(createElement(Companion, { client }));
   host.dataset.sproutObservation = 'paused';
   host.dataset.sproutTextProfile = 'unvalidated';
+  let deliveryFailed = false;
+  const deliver = createActivityDelivery(sendActivityEvent, () => {
+    deliveryFailed = true;
+    adapter.setEnabled(false);
+    host.dataset.sproutObservation = 'unavailable';
+    host.dataset.sproutCoverage = 'activity-delivery-failed';
+    const notice = document.createElement('p');
+    notice.setAttribute('role', 'alert');
+    notice.style.cssText = 'position:fixed;top:16px;right:16px;z-index:2147483001;max-width:280px;padding:12px;border:1px solid #dde3d6;border-radius:12px;background:#f7f7f0;color:#243a2d;font:13px/1.5 system-ui;';
+    notice.textContent = 'Posie paused: activity could not be saved. Reload this page to retry. Previous data is retained.';
+    shadow.append(notice);
+  });
   const adapter = createChatGptAdapter({
     onState: state => {
       host.dataset.sproutObservation = state.status;
@@ -40,16 +53,14 @@ async function bootstrap() {
     },
     onCoverageGap: reason => { host.dataset.sproutCoverage = reason; },
     onEvent: event => {
-      // Temporary metadata-only inspection seam. No event IDs, DOM IDs, page
-      // strings, prompts or answers are exposed. ACTIVITY_EVENT transport and
-      // authoritative accounting are the next integration increment.
       host.dataset.sproutLastEvent = event.kind;
+      void deliver(event);
     },
   });
   // Both checks are required: installing/reloading never constitutes consent.
   // Snapshot updates apply changes in every tab; loss of the runtime port
   // interrupts observation immediately and reconnection rebaselines.
-  bindAdapterSettings(client, adapter, settings, () => {
+  bindAdapterSettings(client, { ...adapter, setEnabled: enabled => adapter.setEnabled(enabled && !deliveryFailed) }, settings, () => {
     host.dataset.sproutObservation = 'unavailable';
     host.dataset.sproutCoverage = 'runtime-disconnected';
   });

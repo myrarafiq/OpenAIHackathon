@@ -75,7 +75,7 @@ For the dedicated presentation build, run `npm run build:demo` and load `dist-de
 
 ## Current status
 
-The companion, session panel, toolbar popup, consent/settings/preferences controls, runtime snapshots, conservative adapter, and isolated demo/validation tooling are implemented. **Production activity transport and energy accounting are still unfinished, and live ChatGPT completion detection remains unvalidated.** Observation defaults off; enabling the preference does not make a numeric estimate available. Active-tab session lookup and some live integration checks remain pending.
+The companion, session panel, toolbar popup, consent/settings/preferences controls, runtime snapshots, conservative adapter, and isolated demo/validation tooling are implemented. **Production energy accounting is still unfinished, and live ChatGPT completion detection remains unvalidated.** Consent-gated metadata transport now journals adapter lifecycle events locally with sender validation and deduplication; it does not produce numeric estimates. See [the transport boundary](docs/activity-transport.md). Observation defaults off; enabling the preference does not make a numeric estimate available. Active-tab session lookup and some live integration checks remain pending.
 
 The [delivery checklist](docs/TODO.md) separates implemented features, work in progress, and browser validation. The product direction and behavior remain the same following the rename from Sprout to Posie.
 
