@@ -58,3 +58,9 @@ Integrated implementation status as of December 5, 2026. Checked items are imple
 ## Updating this list
 
 Keep completed implementation separate from pending integration and real-browser verification. Link PRs or commits; do not mark the entire product or production accounting complete because fixture or demo checks pass.
+
+## Demo deadline integration
+
+- [x] Merge PR #5 UI preparation with S2: retain capability-aware scoped adapters, optional chronological attempt records and regeneration flags; keep authoritative snapshot subscriptions and background-owned preferences.
+- [x] Add a separate Sprout Demo Chrome build with visible simulation labels, sample energy/attempt trail, manual exchange/reset controls, and automatic panel opening. See [Chrome demo](chrome-demo.md).
+- [ ] Capture the installed Sprout Demo on the actual ChatGPT page in Chrome. Do not mark local preview screenshots as an installed-extension check.

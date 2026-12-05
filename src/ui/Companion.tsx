@@ -31,16 +31,16 @@ function clampPosition(position: Position): Position {
   };
 }
 
-type CompanionProps = { client: PlatformClient };
+type CompanionProps = { client: PlatformClient; initialOpen?:boolean; closeOnOutside?:boolean };
 
-export function Companion({ client }: CompanionProps) {
-  const {summary,settings,preferences,setPreferences,error,refresh} = useRuntime(client);
+export function Companion({ client,initialOpen=false,closeOnOutside=true }: CompanionProps) {
+  const {summary,settings,preferences,setPreferences,attempts,error,refresh} = useRuntime(client);
   const [petError,setPetError] = useState('');
   const [nameDraft,setNameDraft] = useState(preferences.name);
   useEffect(()=>setNameDraft(preferences.name),[preferences.name]);
   const [position, setPosition] = useState<Position>(() => clampPosition(DEFAULT_PET_PREFERENCES.position));
   const positionRef = useRef(position);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [view, setView] = useState('session');
   const widgetRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -59,6 +59,7 @@ export function Companion({ client }: CompanionProps) {
       if (event.key === 'Escape') { setOpen(false); widgetRef.current?.focus(); }
     };
     const outside = (event: PointerEvent) => {
+      if(!closeOnOutside) return;
       if (rootRef.current && !event.composedPath().includes(rootRef.current)) {
         setOpen(false); widgetRef.current?.focus();
       }
@@ -66,7 +67,7 @@ export function Companion({ client }: CompanionProps) {
     document.addEventListener('keydown', handleKey);
     document.addEventListener('pointerdown', outside);
     return () => { document.removeEventListener('keydown', handleKey); document.removeEventListener('pointerdown', outside); };
-  }, [open]);
+  }, [open,closeOnOutside]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -76,10 +77,17 @@ export function Companion({ client }: CompanionProps) {
       if (!panel || !widget) return;
       const bounds = widget.getBoundingClientRect();
       const panelBounds = panel.getBoundingClientRect();
-      const left = Math.max(10, Math.min(window.innerWidth - panelBounds.width - 10,
+      let left = Math.max(10, Math.min(window.innerWidth - panelBounds.width - 10,
         bounds.left + bounds.width / 2 - panelBounds.width / 2));
       let top = bounds.top - panelBounds.height - 12;
       if (top < 10) top = bounds.bottom + 12;
+      if(bounds.top-panelBounds.height-12<10 && bounds.bottom+panelBounds.height+12>window.innerHeight-10) {
+        // A tall panel cannot fit above or below the pet. Place it alongside
+        // rather than allowing the mascot to overlap the energy card.
+        if(bounds.left-panelBounds.width-12>=10) left=bounds.left-panelBounds.width-12;
+        else if(bounds.right+panelBounds.width+12<=window.innerWidth-10) left=bounds.right+12;
+        top=bounds.top-panelBounds.height/2;
+      }
       top = Math.max(10, Math.min(window.innerHeight - panelBounds.height - 10, top));
       panel.style.left = `${left}px`;
       panel.style.top = `${top}px`;
@@ -87,7 +95,7 @@ export function Companion({ client }: CompanionProps) {
     placePanel();
     window.addEventListener('resize', placePanel);
     return () => window.removeEventListener('resize', placePanel);
-  }, [open, position]);
+  }, [open, position, summary, settings, view]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -182,11 +190,12 @@ export function Companion({ client }: CompanionProps) {
         <button className="companion-close" type="button" aria-label="Close companion panel" onClick={() => { setOpen(false); widgetRef.current?.focus(); }}>×</button>
       </header>
       <nav className="surface-nav" aria-label="Companion views">{['session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
-      {view === 'session' && summary && <EnergyView label={summary.demo ? 'Demo · This session' : 'This session'} energy={summary.session} trail/>}
+      {summary?.demo && <p className="companion-note"><strong>Demo — simulated activity</strong></p>}
+      {view === 'session' && summary && <EnergyView label={summary.demo ? 'Demo · This session' : 'This session'} energy={summary.session} attempts={attempts} trail/>}
       {view === 'settings' && <SettingsView settings={settings} client={client}/>}
       {view === 'method' && <MethodView summary={summary}/>}
-      <div className="surface-nav"><ObservationControl client={client} settings={settings} onSetup={()=>setView('settings')}/></div>
-      <p id="companion-pause-note" className="companion-note">Observation preferences sync across tabs. Live accounting is unavailable.</p>
+      <div className="surface-nav"><ObservationControl client={client} settings={settings} demo={summary?.demo} onSetup={()=>setView('settings')}/></div>
+      <p id="companion-pause-note" className="companion-note">{summary?.demo ? 'Simulated figures. Your real chats are not counted.' : 'Observation preferences sync across tabs. Live accounting is unavailable.'}</p>
       {error && <p role="alert">Connection unavailable. Previous totals are retained. <button onClick={refresh}>Try again</button></p>}
       {petError && <p role="alert">{petError}</p>}
       <details className="companion-details">

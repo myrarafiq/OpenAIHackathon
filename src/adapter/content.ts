@@ -6,23 +6,25 @@ import { createChatGptAdapter } from './chatgpt';
 import { mountAdapterValidation } from './validation-panel';
 import { bindAdapterSettings } from './runtime-binding';
 import { defaultSettings } from '../platform/defaults';
+import { mountLiveChromeDemo } from '../demo/LiveChromeDemo';
 
 async function bootstrap() {
   if (document.getElementById('sprout-extension-root')) return;
-  const client = createChromeClient();
   // Subscriptions deliver the committed initial settings; mount UI even if the
   // worker is unavailable so its connection error and retry remain accessible.
-  const settings = defaultSettings();
   const host = document.createElement('div');
   host.id = 'sprout-extension-root';
   const shadow = host.attachShadow({ mode: 'open' });
   document.body.append(host);
+  if(import.meta.env.MODE==='chrome-demo') {mountLiveChromeDemo(shadow);return;}
   // Validation is an explicitly started, isolated diagnostic surface. Normal
   // builds mount the companion and retain the production consent gate below.
   if (import.meta.env.MODE === 'adapter-validation') {
     mountAdapterValidation(shadow);
     return;
   }
+  const client=createChromeClient();
+  const settings=defaultSettings();
   const styles = document.createElement('style');
   styles.textContent = companionStyles();
   shadow.append(styles);

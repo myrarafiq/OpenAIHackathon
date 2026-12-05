@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build && vite build --config vite.content.config.ts && node scripts/check-build.mjs",
     "build:validation": "npm run typecheck && vite build --mode adapter-validation && vite build --config vite.content.config.ts --mode adapter-validation && node scripts/mark-validation-build.mjs && node scripts/check-build.mjs dist-validation",
+    "build:demo": "npm run typecheck && vite build --mode chrome-demo && vite build --config vite.content.config.ts --mode chrome-demo && node scripts/mark-demo-build.mjs && node scripts/check-build.mjs dist-demo",
     "test": "vitest run",
     "check": "npm run test && npm run build"
   },

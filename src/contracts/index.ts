@@ -1,4 +1,5 @@
 import type { PetPatch, PetPreferences } from './preferences';
+import type { UICapabilities, UIScope, UISnapshot } from './ui-runtime';
 export type { PetPatch, PetPreferences } from './preferences';
 export type Workload = 'text' | 'unsupported' | 'unknown';
 
@@ -104,13 +105,17 @@ export interface PlatformClient {
   subscribe?(onSnapshot: (snapshot: RuntimeSnapshot) => void, onError: (error: SproutError) => void): () => void;
   clearLocalData?(): Promise<void>;
   resetExtension?(): Promise<void>;
+  getCapabilities?(): Promise<UICapabilities>;
+  getSnapshot?(scope: UIScope): Promise<UISnapshot>;
+  setObservation?(enabled: boolean, scope: UIScope): Promise<UISnapshot>;
+  subscribeUI?(scope: UIScope, onSnapshot: (snapshot: UISnapshot) => void, onDisconnect: () => void): () => void;
 }
 
 export type SettingsPatch = Partial<Pick<SproutSettings, 'enabled' | 'tipsEnabled' | 'theme' | 'onboardingCompleted'>>;
-export type RuntimeSnapshot = { revision: number; settings: SproutSettings; petPreferences: PetPreferences; summary: SessionSummary };
+export type RuntimeSnapshot = { revision: number; settings: SproutSettings; petPreferences: PetPreferences; summary: SessionSummary; attempts?: StoredAttempt[] };
 export type RuntimeRequest = SproutRequest
   | { schemaVersion: 1; requestId: string; type: 'UPDATE_SETTINGS'; patch: SettingsPatch }
-  | { schemaVersion: 1; requestId: string; type: 'GET_PET_PREFERENCES' }
+  | { schemaVersion: 1; requestId: string; type: 'GET_PET_PREFERENCES' | 'GET_RUNTIME_SNAPSHOT' | 'GET_CAPABILITIES' }
   | { schemaVersion: 1; requestId: string; type: 'UPDATE_PET_PREFERENCES'; patch: PetPatch }
   | { schemaVersion: 1; requestId: string; type: 'CLEAR_LOCAL_DATA' | 'RESET_EXTENSION' };
 export type RuntimePush = { schemaVersion: 1; type: 'RUNTIME_SNAPSHOT'; snapshot: RuntimeSnapshot }

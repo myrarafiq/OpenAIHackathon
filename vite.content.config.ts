@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => ({
   // expect Node globals in the browser when Builder B's UI is integrated.
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   build: {
-    outDir: mode === 'adapter-validation' ? 'dist-validation' : 'dist',
+    outDir: mode === 'adapter-validation' ? 'dist-validation' : mode === 'chrome-demo' ? 'dist-demo' : 'dist',
     target: 'chrome120',
     emptyOutDir: false,
     lib: {

@@ -21,3 +21,6 @@
 .surface-nav button, .surface-action { padding: 8px 12px; border: 1px solid var(--border, #dde3d6); border-radius: 10px; background: var(--surface, white); color: inherit; font: inherit; cursor: pointer; }
 .surface-nav button[aria-pressed="true"] { background: var(--soft, #e7eedc); }
 .surface-nav button:disabled { cursor: default; opacity: .65; }
+
+.chronological-trail { padding: 12px 0 0 18px; border-top: 1px solid var(--border, #dde3d6); font-size: 12px; line-height: 1.7; }
+.chronological-trail time { font-variant-numeric: tabular-nums; }

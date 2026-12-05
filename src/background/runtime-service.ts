@@ -55,6 +55,8 @@ export class RuntimeService {
       const current = await this.read();
       switch (request.type) {
         case 'GET_SETTINGS': return current.settings;
+        case 'GET_RUNTIME_SNAPSHOT': return current;
+        case 'GET_CAPABILITIES': return {observationControl:true,subscriptions:true,activeTabSession:false,orderedAttempts:false};
         case 'GET_SUMMARY': return current.summary;
         case 'GET_PET_PREFERENCES': return current.petPreferences;
         case 'UPDATE_SETTINGS': {

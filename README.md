@@ -1,4 +1,4 @@
-# Sprout
+﻿# Sprout
 
 **A little awareness for every big idea.**
 
@@ -107,3 +107,7 @@ The toolbar popup now opens the product summary UI: Today, Session, Settings, an
 The companion panel shares the energy display and grouped activity marks. The runtime exposes counts only, so marks are grouped by status and capped at 12 per group with full text counts; they do not imply chronology or measured differences.
 
 The earlier background rehearsal remains available at `/popup.html?rehearsal`. To use its background transport in Chrome, open the extension popup URL with that query in an extension page. The product popup never mixes this rehearsal’s totals into real summaries.
+
+## Screenshot-ready Chrome demo
+
+Run npm run build:demo and load dist-demo through Chrome's Load unpacked control. Sprout Demo runs beside actual ChatGPT with explicitly simulated 0.9 Wh session / 2.1 Wh daily sample figures and manual demo controls. It captures no activity and writes no data. Follow [the Chrome demo instructions](docs/chrome-demo.md).

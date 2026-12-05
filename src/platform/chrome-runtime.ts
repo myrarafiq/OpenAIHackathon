@@ -9,7 +9,11 @@ export function createChromeClient(): RuntimeClient {
     if (!response.ok) throw Object.assign(new Error(response.error.message), { sproutError: response.error });
     return response.data;
   }
-  return {
+  const client: RuntimeClient = {
+    getCapabilities: () => request('GET_CAPABILITIES'),
+    getSnapshot: () => request('GET_RUNTIME_SNAPSHOT'),
+    async setObservation(enabled,scope) {await client.updateSettings({enabled});return client.getSnapshot(scope);},
+    subscribeUI: (_scope,next,lost) => client.subscribe(snapshot=>next(snapshot),()=>lost()),
     getSummary: () => request('GET_SUMMARY'), getSettings: () => request('GET_SETTINGS'),
     updateSettings: patch => request('UPDATE_SETTINGS', patch), getPetPreferences: () => request('GET_PET_PREFERENCES'),
     updatePetPreferences: patch => request('UPDATE_PET_PREFERENCES', patch),
@@ -47,4 +51,5 @@ export function createChromeClient(): RuntimeClient {
       return () => { closed = true; clearTimeout(timer); clearTimeout(watchdog); cleanup(); port?.disconnect(); };
     },
   };
+  return client;
 }

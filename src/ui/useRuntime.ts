@@ -7,6 +7,7 @@ export function useRuntime(client: PlatformClient) {
   const [preferences, setPreferences] = useState(() => parsePet(null));
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [attempts,setAttempts] = useState<import('../contracts').StoredAttempt[]|undefined>();
   const [connection, reconnect] = useState(0);
   useEffect(() => {
     let active = true;
@@ -20,6 +21,7 @@ export function useRuntime(client: PlatformClient) {
       const unsubscribe = client.subscribe(snapshot => {
         if (!active) return;
         setSummary(snapshot.summary); setSettings(snapshot.settings); setPreferences(snapshot.petPreferences);
+        setAttempts(snapshot.attempts);
         setError(false); setLoading(false);
       }, failed);
       return () => { active = false; unsubscribe(); };
@@ -29,5 +31,5 @@ export function useRuntime(client: PlatformClient) {
     }, failed);
     return () => { active = false; };
   }, [client,connection]);
-  return { summary, settings, preferences, setPreferences, error, loading, refresh: () => reconnect(n => n+1) };
+  return { summary, settings, preferences, setPreferences, attempts, error, loading, refresh: () => reconnect(n => n+1) };
 }

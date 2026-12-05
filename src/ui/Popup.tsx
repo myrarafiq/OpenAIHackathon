@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useRuntime } from './useRuntime';
 import { ObservationControl } from './RuntimeControls';
+import {createChromeDemoClient} from '../demo/chrome-demo-client';
 import { createChromeClient } from '../platform/chrome-client';
 import { createMockClient } from '../platform/mock-client';
 import { emptyEnergy } from '../platform/defaults';
@@ -15,14 +16,14 @@ import petStyles from './companion.css?inline';
 
 const validationBuild = import.meta.env.MODE === 'adapter-validation';
 const extension = typeof chrome !== 'undefined' && !!chrome.runtime?.id;
-const client = extension ? createChromeClient() : createMockClient({ summary: {
+const client = import.meta.env.MODE==='chrome-demo' ? createChromeDemoClient() : extension ? createChromeClient() : createMockClient({ summary: {
   sessionId: 'demo', observationStatus: 'active', activeProfileId: 'demo-gpt4o-proxy', activeProfileVersion: '1',
   session: { ...emptyEnergy(), estimatedWh: .9, eligibleCompletedAttempts: 3, interruptedAttempts: 1, coverage: 'partial' },
   today: { ...emptyEnergy(), estimatedWh: 2.1, eligibleCompletedAttempts: 7, interruptedAttempts: 1, coverage: 'partial' },
 } });
 
 function Popup() {
-  const { summary, settings, preferences, error, loading, refresh } = useRuntime(client);
+  const { summary, settings, preferences, attempts, error, loading, refresh } = useRuntime(client);
   const [view,setView] = useState('today');
   const dark = settings?.theme === 'dark' || (settings?.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   return <main className="popup-root" data-theme={dark ? 'dark' : 'light'}>
@@ -36,10 +37,10 @@ function Popup() {
     {error && <div role="alert"><p>Couldn’t refresh Sprout. Previously loaded totals remain below.</p><button className="surface-action" onClick={() => refresh()}>Try again</button></div>}
     <nav className="surface-nav" aria-label="Sprout views">{['today', 'session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
     {view === 'today' && summary && <><EnergyView label={summary.demo ? 'Demo · Today' : 'Today'} energy={summary.today}/><aside className="education-card"><h2>Useful work matters</h2><p>The goal is deliberate use that helps you complete your task.</p></aside></>}
-    {view === 'session' && summary && (summary.sessionId ? <EnergyView label={summary.demo ? 'Demo · This session' : 'This session'} energy={summary.session} trail/> : <p>No current session is available. Open ChatGPT to see Sprout in action.</p>)}
+    {view === 'session' && summary && (summary.sessionId ? <EnergyView label={summary.demo ? 'Demo · This session' : 'This session'} energy={summary.session} attempts={attempts} trail/> : <p>No current session is available. Open ChatGPT to see Sprout in action.</p>)}
     {view === 'settings' && <SettingsView settings={settings} client={client}/>}
     {view === 'method' && <MethodView summary={summary}/>}
-    <div className="surface-nav"><ObservationControl client={client} settings={settings} onSetup={()=>setView('settings')}/><button onClick={() => refresh()} disabled={loading}>Refresh totals</button></div>
+    <div className="surface-nav"><ObservationControl client={client} settings={settings} demo={summary?.demo} onSetup={()=>setView('settings')}/><button onClick={() => refresh()} disabled={loading}>Refresh totals</button></div>
     <p id="pause-note" className="popup-note">Observation preferences update across tabs. Live accounting is not connected yet.</p>
     <a className="open-chat" href="https://chatgpt.com/" target="_blank" rel="noreferrer">Open ChatGPT ↗</a>
     <footer className="popup-note">Energy figures are estimates. Your conversation content is not saved by Sprout.</footer>

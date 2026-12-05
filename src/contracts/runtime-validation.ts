@@ -18,7 +18,7 @@ export function validPetPatch(v: unknown): boolean {
 export function isRuntimeRequest(v: unknown): v is RuntimeRequest {
   if (isSproutRequest(v)) return true;
   if (!object(v) || v.schemaVersion !== 1 || typeof v.requestId !== 'string' || !/^[\w-]{1,128}$/.test(v.requestId)) return false;
-  if (['GET_PET_PREFERENCES','CLEAR_LOCAL_DATA','RESET_EXTENSION'].includes(v.type as string)) return only(v, ['schemaVersion','requestId','type']);
+  if (['GET_PET_PREFERENCES','GET_RUNTIME_SNAPSHOT','GET_CAPABILITIES','CLEAR_LOCAL_DATA','RESET_EXTENSION'].includes(v.type as string)) return only(v, ['schemaVersion','requestId','type']);
   return only(v, ['schemaVersion','requestId','type','patch']) &&
     ((v.type === 'UPDATE_SETTINGS' && validSettingsPatch(v.patch)) || (v.type === 'UPDATE_PET_PREFERENCES' && validPetPatch(v.patch)));
 }

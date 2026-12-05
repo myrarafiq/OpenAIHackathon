@@ -26,3 +26,16 @@ describe('energy presentation', () => {
     expect(statusText({ ...foundationSummary(), observationStatus: 'unavailable' })).toBe('Can’t observe this chat');
   });
 });
+
+describe('ordered attempts', () => {
+  it('orders actual timestamps and displays explicit regeneration without inventing marks', () => {
+    const base = { sessionId: 's', tabSessionId: 't', status: 'completed' as const, workload: 'text' as const, explicitRegeneration: false };
+    const html = renderToStaticMarkup(<EnergyView energy={emptyEnergy()} label="Session" trail attempts={[
+      { ...base, attemptId: 'second', startedAt: 2000, explicitRegeneration: true },
+      { ...base, attemptId: 'first', startedAt: 1000, status: 'interrupted' },
+    ]}/>);
+    expect(html.indexOf('interrupted')).toBeLessThan(html.indexOf('Regeneration'));
+    expect(html).toContain('Chronological attempt trail');
+    expect(html).not.toContain('Grouped by status');
+  });
+});

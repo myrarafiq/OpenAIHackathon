@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { PlatformClient, SettingsPatch, SproutSettings } from '../contracts';
 
-export function ObservationControl({client,settings,onSetup}: {client:PlatformClient;settings:SproutSettings|null;onSetup:()=>void}) {
+export function ObservationControl({client,settings,onSetup,demo=false}: {client:PlatformClient;settings:SproutSettings|null;onSetup:()=>void;demo?:boolean}) {
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   async function toggle() {
@@ -12,7 +12,7 @@ export function ObservationControl({client,settings,onSetup}: {client:PlatformCl
     finally { setBusy(false); }
   }
   return <><button className="surface-action" disabled={busy || !settings || !client.updateSettings} onClick={event => { if(event.isTrusted) void toggle(); }}>
-    {!settings?.onboardingCompleted ? 'Set up observation' : settings.enabled ? 'Pause observation' : 'Resume observation'}
+    {!settings?.onboardingCompleted ? 'Set up observation' : demo ? settings.enabled ? 'Pause demo' : 'Resume demo' : settings.enabled ? 'Pause observation' : 'Resume observation'}
   </button>{error && <p role="alert">{error}</p>}</>;
 }
 

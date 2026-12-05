@@ -1,4 +1,4 @@
-import type { EnergySummary, SessionSummary } from '../contracts';
+import type { EnergySummary, SessionSummary, StoredAttempt } from '../contracts';
 
 export const formatNumber = (value: number) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value);
 export const energyText = (value: number | null) => value === null ? '—' : formatNumber(value);
@@ -24,7 +24,7 @@ export function Coverage({ energy }: { energy: EnergySummary }) {
   if (!notes.length && energy.coverage === 'complete') return null;
   return <p className="energy-coverage">{notes.join(' ') || 'Coverage is incomplete. Some activity is not included.'}</p>;
 }
-export function EnergyView({ energy, label, trail = false }: { energy: EnergySummary; label: string; trail?: boolean }) {
+export function EnergyView({ energy, label, trail = false, attempts }: { energy: EnergySummary; label: string; trail?: boolean; attempts?: StoredAttempt[] }) {
   // The summary has counts, not ordered attempt records. Never invent chronology or regeneration flags.
   const groups = [
     { count: energy.eligibleCompletedAttempts, label: 'Completed', style: 'completed' },
@@ -37,7 +37,16 @@ export function EnergyView({ energy, label, trail = false }: { energy: EnergySum
       <p className="energy-number" aria-live="polite">{energyText(energy.estimatedWh)} <span>Wh</span></p>
       <p className="energy-comparison">{ledComparison(energy.estimatedWh)}</p>
       <p>{energy.eligibleCompletedAttempts} completed exchange{energy.eligibleCompletedAttempts === 1 ? '' : 's'}</p>
-      {trail && <div className="attempt-trail" aria-label="Activity breakdown">
+      {trail && attempts !== undefined && <ol className="chronological-trail" aria-label="Chronological attempt trail">
+        {[...attempts].sort((a, b) => a.startedAt - b.startedAt || a.attemptId.localeCompare(b.attemptId)).slice(-12).map(attempt => <li key={attempt.attemptId}>
+          <time dateTime={new Date(attempt.startedAt).toISOString()}>{new Date(attempt.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+          {' · '}{attempt.status}{attempt.explicitRegeneration ? ' · ↻ Regeneration' : ''}
+          {attempt.workload !== 'text' ? ` · ${attempt.workload} workload` : ''}
+        </li>)}
+        {!attempts.length && <li>No recorded attempts in this session.</li>}
+        {attempts.length > 12 && <li>Showing the latest 12 of {attempts.length} attempts.</li>}
+      </ol>}
+      {trail && attempts === undefined && <div className="attempt-trail" aria-label="Activity breakdown">
         {groups.filter(group => group.count > 0).map(group => <div key={group.style} className="attempt-group">
           <span className="attempt-marks" aria-hidden="true">{Array.from({ length: Math.min(group.count, 12) }, (_, index) => <i key={index} className={`attempt-mark ${group.style}`}/>)}</span>
           <span>{group.count} {group.label.toLowerCase()}</span>

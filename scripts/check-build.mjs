@@ -23,4 +23,8 @@ if (output.endsWith('dist-validation')) {
 } else {
   assert.ok(!content.includes('Start validation'), 'Release must exclude validation controls.');
 }
+if(output.endsWith('dist-demo')) {
+  assert.match(manifest.name,/Demo/);
+  assert.ok(content.includes('Simulated figures') && content.includes('sprout-demo-controls'), 'Chrome demo must visibly disclose simulation.');
+} else assert.ok(!content.includes('sprout-demo-controls'), 'Ordinary builds must exclude the showcase controls.');
 console.log('Manifest, entry points, browser globals, and validation isolation verified.');
