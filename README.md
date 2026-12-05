@@ -54,7 +54,7 @@ npm run check
 
 1. Run `npm run build`.
 2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select this repository's `dist` folder.
-3. Open the Sprout toolbar popup. It should say **Extension foundation check**, **Transport connected**, and **Observation off**.
+3. Open the Sprout toolbar popup. It now presents the explicitly labeled **Demo** shared foundation rehearsal. Follow [the runtime handoff checklist](docs/runtime-handoff.md) to send a synthetic completion through the background worker.
 4. Open or reload `https://chatgpt.com/`. The fixed Sprout companion should appear above the composer area. In DevTools Elements, locate `#sprout-extension-root` and its isolated shadow root.
 5. After rebuilding, click **Reload** on the extension card, then reload ChatGPT. Inspect the extension card and service worker console for errors.
 
@@ -66,7 +66,7 @@ Only the `storage` permission is requested. The content script is restricted to 
 - Use `createMockClient` from `src/platform/mock-client.ts` in fixture-driven UI work. It accepts summary/settings overrides, returns isolated copies, always sets `demo: true`, and never touches storage.
 - Use `createChromeClient` from `src/platform/chrome-client.ts` in the extension. Both clients currently expose `getSummary()` and `getSettings()`.
 - For example: `createMockClient({ summary: { observationStatus: 'unavailable' } })`.
-- `popup.html` currently points to a temporary check in `src/platform/foundation.tsx`. Replace that entry with the product popup under `src/ui/` when ready. Keep product UI in Builder B's owned folders.
+- `popup.html` currently points to the isolated shared foundation rehearsal in `src/demo/Rehearsal.tsx`. Replace that entry with the product popup under `src/ui/` when ready. Keep product UI in Builder B's owned folders.
 - `src/adapter/content.ts` creates `#sprout-extension-root` with an open shadow root and mounts the current companion UI there. Pet appearance preferences use a separate namespaced key in extension local storage and sync across ChatGPT tabs.
 - Activity/settings mutations, update subscriptions, consent, and real accounting are deliberately pending. Review the initial contracts together before building those integrations; subsequent contract changes should be additive.
 
@@ -89,3 +89,7 @@ Sprout should run without a backend, account, API key, analytics by default, rem
 GitHub: [myrarafiq/OpenAIHackathon](https://github.com/myrarafiq/OpenAIHackathon)
 
 For the ordered, PR-sized work plan, see [docs/TODO.md](docs/TODO.md).
+
+## Shared foundation rehearsal
+
+See [docs/runtime-handoff.md](docs/runtime-handoff.md) for the proposed S2 handoff, implemented S3 demo flow, remaining production work, and Chrome rehearsal instructions. `npm run dev` → `/popup.html` uses an in-memory simulation; the installed popup uses a separate background demo ledger. Neither enables real observation.

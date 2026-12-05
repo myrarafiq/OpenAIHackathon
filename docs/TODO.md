@@ -5,8 +5,8 @@ Work through the P0 items in order. Aim for one focused pull request per numbere
 ## Shared foundation
 
 - [x] **S1 — Scaffold extension foundation** (merged to `main`, PR #1): Manifest V3, Vite/React, typed transport boundary, mock client, and empty Shadow DOM mount point.
-- [ ] **S2 — Agree on UI/runtime handoff**: confirm the summary/settings contract and decide how consent, settings mutations, subscriptions, pet preferences, and in-page mounting flow across the background worker and UI.
-- [ ] **S3 — Connect and rehearse the first vertical slice**: synthetic completed event → background accounting → summary → visible companion update; verify once, with no duplicate estimate.
+- [ ] **S2 — Agree on UI/runtime handoff**: Proposed handoff documented in [runtime-handoff.md](runtime-handoff.md), including consent, settings mutations, subscriptions, pet preferences, mounting and ownership. Both-builder review and production mutations/subscriptions remain pending.
+- [ ] **S3 — Connect and rehearse the first vertical slice**: Synthetic event → isolated background demo ledger → summary → visible companion is implemented on `feature/shared-foundation`, with duplicate-completion checks. Installed-Chrome rehearsal remains pending; see [runtime-handoff.md](runtime-handoff.md).
 
 ## Builder A — Sohaila (extension integration and data)
 

@@ -184,7 +184,7 @@ export function Companion({ client }: CompanionProps) {
         <button className="companion-close" type="button" aria-label="Close companion panel" onClick={() => { setOpen(false); widgetRef.current?.focus(); }}>×</button>
       </header>
       <section className="companion-energy" aria-label="Session electricity estimate">
-        <div className="companion-eyebrow">THIS SESSION</div>
+        <div className="companion-eyebrow">{summary?.demo ? 'DEMO SESSION' : 'THIS SESSION'}</div>
         <div className="companion-value" aria-live="polite">{displayWh(value)}<small>Wh</small></div>
         <p className="companion-equivalent">{approximateMinutes === null ? 'No estimate available for this activity' : `About ${displayWh(approximateMinutes)} minutes of a 10 W LED`}</p>
         <p className="companion-equivalent">{activity ? `${activity} completed exchange${activity === 1 ? '' : 's'}` : 'No completed exchanges yet'}</p>
@@ -212,7 +212,7 @@ export function Companion({ client }: CompanionProps) {
       onPointerCancel={onPointerUp} onKeyDown={onWidgetKeyDown}
       onClick={() => { if (draggedClickRef.current) { draggedClickRef.current = false; return; } setOpen(value => !value); }}>
       <Pet preferences={preferences} className="widget-pet" status={summary?.generationStatus === 'generating' ? 'thinking' : status === 'paused' ? 'paused' : 'idle'} />
-      <span className="companion-reading"><strong>{displayWh(value)} Wh</strong></span>
+      <span className="companion-reading"><strong>{summary?.demo ? 'Demo · ' : ''}{displayWh(value)} Wh</strong></span>
     </button>
   </div>;
 }
