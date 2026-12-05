@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sprout — synthetic adapter check</title>
+  </head>
+  <body>
+    <header><h1>Demo — synthetic adapter check</h1>
+      <p>This local fixture tests browser events against invented DOM structure. It is not ChatGPT and does not validate live selectors.</p>
+      <p>No AI requests, persistence, or energy accounting. Text typed below is not read by the fixture.</p>
+      <button id="finish" type="button">Finish fixture response</button>
+      <button id="replace" type="button">Replace fixture main</button>
+    </header>
+    <main>
+      <section id="turns" aria-label="Synthetic transcript"></section>
+      <form><label for="prompt-textarea">Fixture composer</label><textarea id="prompt-textarea"></textarea>
+        <button type="submit" aria-label="Send message">Send fixture message</button>
+      </form>
+    </main>
+    <script type="module" src="/src/adapter/validation-fixture.ts"></script>
+  </body>
+</html>

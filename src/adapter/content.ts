@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createChromeClient } from '../platform/chrome-client';
 import { Companion, companionStyles } from '../ui/Companion';
 import { createChatGptAdapter } from './chatgpt';
+import { mountAdapterValidation } from './validation-panel';
 
 async function bootstrap() {
   if (document.getElementById('sprout-extension-root')) return;
@@ -11,12 +12,18 @@ async function bootstrap() {
   const host = document.createElement('div');
   host.id = 'sprout-extension-root';
   const shadow = host.attachShadow({ mode: 'open' });
+document.body.append(host);
+  // Validation is an explicitly started, isolated diagnostic surface. Normal
+  // builds mount the companion and retain the production consent gate below.
+  if (import.meta.env.MODE === 'adapter-validation') {
+    mountAdapterValidation(shadow);
+    return;
+  }
   const styles = document.createElement('style');
   styles.textContent = companionStyles();
   shadow.append(styles);
   const mount = document.createElement('div');
   shadow.append(mount);
-  document.body.append(host);
   createRoot(mount).render(createElement(Companion, { client }));
   host.dataset.sproutObservation = 'paused';
   host.dataset.sproutTextProfile = 'unvalidated';

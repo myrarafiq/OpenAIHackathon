@@ -8,7 +8,7 @@ Sprout is designed to be calm, useful, and easy to ignore when you need to focus
 
 ## Project status
 
-The Builder A foundation is merged to `main` with TypeScript, React, Vite, and Chrome Manifest V3. This feature branch adds a fixed, draggable pixel-kawaii in-page companion in the Shadow DOM, cursor-following eyes, name/coat/accessory choices, and fixture previews. Pet appearance and position are stored locally and shared across supported ChatGPT tabs. **Live activity detection, accounting, onboarding/consent controls, and the full product UI are still in progress.** Observation remains off in the foundation and no activity is recorded. The ordered Builder A/Builder B work plan is in [docs/TODO.md](docs/TODO.md); product context is in [AGENTS.md](AGENTS.md).
+The extension foundation, expressive pixel mascot, draggable Shadow DOM companion, session-panel and toolbar-popup UI, isolated background rehearsal, and developer adapter-validation build are integrated. The adapter has automated baseline/lifecycle checks; live ChatGPT completion signals remain unvalidated. **Production consent controls, event transport, accounting, settings mutations, and subscriptions remain unfinished.** Normal observation is off. See [docs/TODO.md](docs/TODO.md) for completed implementation and pending validation.
 
 ## What Sprout aims to provide
 
@@ -50,11 +50,17 @@ npm run check
 
 `npm run check` runs transport, adapter lifecycle, and DOM-fixture tests, TypeScript checks, both release bundles, and a manifest/entry-point check. `npm run test`, `npm run typecheck`, and `npm run build` can also run separately. Build output is in `dist/`; it is not committed.
 
+### Developer adapter validation
+
+Run `npm run build:validation` to produce a separate `dist-validation/` extension named **Sprout — Adapter validation**. Temporarily disable other Sprout builds, load this folder through Chrome's **Load unpacked** control, and reload ChatGPT. Expand **Developer adapter check — off** and click **Start validation** only when ready to test. The panel provides stop, retry, structural snapshots, and the latest 100 metadata log entries. It keeps no activity history, changes no normal settings, and produces no energy estimates. Reload resets it to off.
+
+Follow the [validation instructions and live checklist](docs/adapter-validation.md). The validation popup also links to a **Demo — synthetic adapter check** page for testing controls without sending prompts. Normal builds exclude the validation panel and fixture. Both builds check that content scripts do not require Node globals, including the React `process.env` issue discovered during UI integration review.
+
 ### Load the foundation in Chrome
 
 1. Run `npm run build`.
 2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select this repository's `dist` folder.
-3. Open the Sprout toolbar popup. It now presents the explicitly labeled **Demo** shared foundation rehearsal. Follow [the runtime handoff checklist](docs/runtime-handoff.md) to send a synthetic completion through the background worker.
+3. Open the Sprout toolbar popup to see Today, Session, Settings, and Method. It uses the read-only runtime client; observation remains off. Open the extension popup URL with `?rehearsal` for the separate labeled background demo.
 4. Open or reload `https://chatgpt.com/`. The fixed Sprout companion should appear above the composer area. In DevTools Elements, locate `#sprout-extension-root` and its isolated shadow root.
 5. After rebuilding, click **Reload** on the extension card, then reload ChatGPT. Inspect the extension card and service worker console for errors.
 
@@ -66,7 +72,7 @@ Only the `storage` permission is requested. The content script is restricted to 
 - Use `createMockClient` from `src/platform/mock-client.ts` in fixture-driven UI work. It accepts summary/settings overrides, returns isolated copies, always sets `demo: true`, and never touches storage.
 - Use `createChromeClient` from `src/platform/chrome-client.ts` in the extension. Both clients currently expose `getSummary()` and `getSettings()`.
 - For example: `createMockClient({ summary: { observationStatus: 'unavailable' } })`.
-- `popup.html` currently points to the isolated shared foundation rehearsal in `src/demo/Rehearsal.tsx`. Replace that entry with the product popup under `src/ui/` when ready. Keep product UI in Builder B's owned folders.
+- `popup.html` opens the product popup in `src/ui/Popup.tsx`. The isolated rehearsal remains available with `?rehearsal`; validation builds also expose the synthetic adapter fixture.
 - `src/adapter/content.ts` creates `#sprout-extension-root` with an open shadow root and mounts the current companion UI there. Pet appearance preferences use a separate namespaced key in extension local storage and sync across ChatGPT tabs.
 - Activity/settings mutations, update subscriptions, consent, and real accounting are deliberately pending. Review the initial contracts together before building those integrations; subsequent contract changes should be additive.
 
@@ -76,7 +82,7 @@ Run `npm run dev` and open the printed local URL followed by `/popup.html`. Outs
 
 ### Builder A milestone
 
-The foundation is merged on `main`. Next implement and validate the replaceable ChatGPT adapter: establish a baseline without replaying old chats, confirm submission plus a new user turn, and validate assistant completion/stop/navigation signals. Then add consent-gated activity transport and authoritative background accounting so a synthetic start/completion yields exactly 0.3 Wh once. Current read-only responses are scaffold defaults, not persisted usage records or evidence of live detection.
+The baseline/lifecycle adapter and isolated developer validation mode are implemented. Next validate the installed extension against ChatGPT and implement consent-gated activity/status transport, authoritative production accounting, and settings/subscriptions. The isolated synthetic rehearsal already deduplicates completion at 0.3 Wh; it is not production accounting. Normal read-only summaries remain scaffold defaults.
 
 The PRD calls for a local demo mode that is always labeled **Demo**, uses separate or no persistence, and never mixes simulated activity with live totals. It also calls for real-browser checks of supported ChatGPT workflows and honest documentation of unsupported cases.
 
@@ -92,7 +98,7 @@ For the ordered, PR-sized work plan, see [docs/TODO.md](docs/TODO.md).
 
 ## Shared foundation rehearsal
 
-See [docs/runtime-handoff.md](docs/runtime-handoff.md) for the proposed S2 handoff, implemented S3 demo flow, remaining production work, and Chrome rehearsal instructions. `npm run dev` → `/popup.html` uses an in-memory simulation; the installed popup uses a separate background demo ledger. Neither enables real observation.
+See [docs/runtime-handoff.md](docs/runtime-handoff.md) for the proposed S2 handoff, implemented S3 demo flow, remaining production work, and Chrome rehearsal instructions. `npm run dev` → `/popup.html?rehearsal` uses an in-memory simulation; the installed extension page with the same query uses a separate background demo ledger. The normal popup is the product summary UI. Neither enables real observation.
 
 ## B3 panel and toolbar popup
 

@@ -21,14 +21,14 @@ The existing prototype uses `sprout.petPreferences.v1` in extension local storag
 
 ## S3 rehearsal implemented on this branch
 
-The packaged toolbar popup is explicitly a Demo rehearsal. `start`, `complete`, `replay`, and `reset` send strict `REHEARSAL` requests to the service worker. The worker serializes mutations to `chrome.storage.session` under `sprout.demo.rehearsal.v1`, applies metadata-only events, and replies with a `demo: true` summary. Completed event IDs and terminal attempts are deduplicated. The companion receives this summary through the existing mock `PlatformClient` boundary and renders it with Demo labeling.
+The packaged extension page `popup.html?rehearsal` is explicitly a Demo rehearsal; the normal toolbar popup is the product summary UI. `start`, `complete`, `replay`, and `reset` send strict `REHEARSAL` requests to the service worker. The worker serializes mutations to `chrome.storage.session` under `sprout.demo.rehearsal.v1`, applies metadata-only events, and replies with a `demo: true` summary. Completed event IDs and terminal attempts are deduplicated. The companion receives this summary through the existing mock `PlatformClient` boundary and renders it with Demo labeling.
 
 Only the packaged `popup.html` extension page may access this transport; content-script/tab senders cannot mutate the rehearsal ledger. Browser preview uses an in-memory reducer and says so. No simulated events enter production totals or enable live observation. Session storage survives worker suspension and clears with the browser session. The rehearsal is bounded to 100 attempts and has a reset action.
 
 ## Rehearsal checklist
 
 1. Run `npm ci` and `npm run check`, then load/reload `dist` as an unpacked Chrome extension.
-2. Open Sprout’s toolbar popup. Confirm **Demo** and **Background worker rehearsal**.
+2. Open the extension URL for `popup.html?rehearsal` in an extension page (get the extension ID from chrome://extensions). Confirm **Demo** and **Background worker rehearsal**. The ordinary toolbar popup opens the product summary instead.
 3. Reset, then Start: generation becomes generating; energy stays 0 Wh.
 4. Complete: one completion and 0.3 Wh appear in the popup and companion panel.
 5. Replay several times: the count remains one and the value remains 0.3 Wh.

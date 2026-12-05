@@ -12,6 +12,7 @@ import './popup.css';
 import './energy.css';
 import petStyles from './companion.css?inline';
 
+const validationBuild = import.meta.env.MODE === 'adapter-validation';
 const extension = typeof chrome !== 'undefined' && !!chrome.runtime?.id;
 const client = extension ? createChromeClient() : createMockClient({ summary: {
   sessionId: 'demo', observationStatus: 'active', activeProfileId: 'demo-gpt4o-proxy', activeProfileVersion: '1',
@@ -36,6 +37,10 @@ function Popup() {
   return <main className="popup-root" data-theme={dark ? 'dark' : 'light'}>
     <style>{petStyles}</style>
     <header className="popup-header"><Pet preferences={DEFAULT_PET_PREFERENCES}/><div><h1>sprout {summary?.demo && <small>Demo</small>}</h1><p>A little awareness.</p></div></header>
+    {validationBuild && <aside role="note"><strong>Developer adapter validation</strong>
+      <p>Use the on-page Developer adapter check on ChatGPT to start or stop tab-only tests. No energy accounting is enabled by validation.</p>
+      <a href="./adapter-check.html" target="_blank" rel="noreferrer">Open synthetic adapter fixture</a>
+    </aside>}
     <p className="popup-status" role="status">{loading ? 'Loading your summary…' : error ? 'Connection unavailable' : summary ? statusText(summary) : 'Summary unavailable'}</p>
     {error && <div role="alert"><p>Couldn’t refresh Sprout. Previously loaded totals remain below.</p><button className="surface-action" onClick={() => void load()}>Try again</button></div>}
     <nav className="surface-nav" aria-label="Sprout views">{['today', 'session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
