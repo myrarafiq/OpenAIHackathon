@@ -1,3 +1,4 @@
+import type { UICapabilities, UIScope, UISnapshot } from './ui-runtime';
 export type Workload = 'text' | 'unsupported' | 'unknown';
 
 export type ActivityEvent = {
@@ -95,4 +96,9 @@ export type SproutResponse<T> = {
 export interface PlatformClient {
   getSummary(): Promise<SessionSummary>;
   getSettings(): Promise<SproutSettings>;
+  getCapabilities?(): Promise<UICapabilities>;
+  getSnapshot?(scope: UIScope): Promise<UISnapshot>;
+  setObservation?(enabled: boolean, scope: UIScope): Promise<UISnapshot>;
+  subscribe?(scope: UIScope, onSnapshot: (snapshot: UISnapshot) => void,
+    onDisconnect: () => void): () => void;
 }

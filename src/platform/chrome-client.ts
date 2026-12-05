@@ -1,3 +1,4 @@
+import { withUIRuntime } from './ui-client';
 import type { PlatformClient, RequestData, RequestKind, SproutRequest, SproutResponse } from '../contracts';
 
 export function createChromeClient(): PlatformClient {
@@ -10,5 +11,5 @@ export function createChromeClient(): PlatformClient {
     if (!response.ok) throw new Error(response.error.message);
     return response.data;
   }
-  return { getSummary: () => request('GET_SUMMARY'), getSettings: () => request('GET_SETTINGS') };
+  return withUIRuntime({ getSummary: () => request('GET_SUMMARY'), getSettings: () => request('GET_SETTINGS') });
 }

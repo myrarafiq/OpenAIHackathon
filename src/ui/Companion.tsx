@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
-import type { PlatformClient, SessionSummary, SproutSettings } from '../contracts';
+import type { PlatformClient } from '../contracts';
 import { DEFAULT_PET_PREFERENCES, getPetPreferences, setPetPreferences, subscribePetPreferences, type PetPreferences } from '../platform/pet-preferences';
 import { Pet } from './Pet';
+import { useRuntime } from './useRuntime';
 import { EnergyView } from './EnergyView';
 import { MethodView, SettingsView } from './SupportViews';
 import energyStyles from './energy.css?inline';
@@ -32,8 +33,9 @@ function clampPosition(position: Position): Position {
 type CompanionProps = { client: PlatformClient };
 
 export function Companion({ client }: CompanionProps) {
-  const [summary, setSummary] = useState<SessionSummary | null>(null);
-  const [settings, setSettings] = useState<SproutSettings | null>(null);
+  const { snapshot, capabilities, error: runtimeError, busy, refresh, toggleObservation } = useRuntime(client, 'sender-tab');
+  const summary = snapshot?.summary ?? null;
+  const settings = snapshot?.settings ?? null;
   const [preferences, setPreferences] = useState(DEFAULT_PET_PREFERENCES);
   const [position, setPosition] = useState<Position>(() => clampPosition(DEFAULT_PET_PREFERENCES.position));
   const positionRef = useRef(position);
@@ -47,23 +49,16 @@ export function Companion({ client }: CompanionProps) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([client.getSummary(), client.getSettings(), getPetPreferences()]).then(([nextSummary, nextSettings, pet]) => {
+    getPetPreferences().then(pet => {
       if (!active) return;
       const nextPosition = clampPosition(pet.position);
-      setSummary(nextSummary); setSettings(nextSettings); setPreferences(pet); setPosition(nextPosition); positionRef.current = nextPosition;
-    }).catch(() => {
-      if (active) setSummary(current => current ?? {
-        sessionId: null, observationStatus: 'unavailable', generationStatus: 'idle',
-        session: { estimatedWh: null, eligibleCompletedAttempts: 0, interruptedAttempts: 0, unsupportedAttempts: 0, unknownAttempts: 0, coverage: 'none' },
-        today: { estimatedWh: null, eligibleCompletedAttempts: 0, interruptedAttempts: 0, unsupportedAttempts: 0, unknownAttempts: 0, coverage: 'none' },
-        activeProfileId: '', activeProfileVersion: '', demo: false,
-      });
-    });
+      setPreferences(pet); setPosition(nextPosition); positionRef.current = nextPosition;
+    }).catch(() => { /* Appearance defaults remain usable when storage is unavailable. */ });
     const unsubscribe = subscribePetPreferences(next => {
       if (active) { const nextPosition = clampPosition(next.position); setPreferences(next); setPosition(nextPosition); positionRef.current = nextPosition; }
     });
     return () => { active = false; unsubscribe(); };
-  }, [client]);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -121,19 +116,10 @@ export function Companion({ client }: CompanionProps) {
 
   const status = summary?.observationStatus ?? 'paused';
   const value = summary?.session.estimatedWh ?? null;
-  const approximateMinutes = value === null ? null : value / 10 * 60;
-  const statusLabel = status === 'active'
+  const statusLabel = runtimeError ? 'Connection unavailable' : status === 'active'
     ? summary?.generationStatus === 'generating' ? 'Thinking along…' : 'Session estimate'
-    : status === 'paused' ? 'Ready when you are' : status === 'unsupported' ? 'Can’t observe this chat' : 'Connection unavailable';
-  const activity = summary?.session.eligibleCompletedAttempts ?? 0;
+    : status === 'paused' ? 'Observation paused' : status === 'unsupported' ? 'Can’t observe this chat' : 'Connection unavailable';
   const isDark = settings?.theme === 'dark' || (settings?.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const hasCoverageGap = !!summary && (summary.session.coverage !== 'complete'
-    || summary.session.interruptedAttempts > 0 || summary.session.unsupportedAttempts > 0 || summary.session.unknownAttempts > 0);
-  const coverage = summary?.session.unsupportedAttempts
-    ? 'This session includes activity Sprout can’t estimate yet.'
-    : summary?.session.interruptedAttempts
-      ? `${summary.session.interruptedAttempts} interrupted response${summary.session.interruptedAttempts === 1 ? '' : 's'} aren’t included in this total.`
-      : summary?.session.unknownAttempts ? 'Some activity could not be classified and is not included.' : '';
 
   async function updatePet(change: Partial<PetPreferences>) {
     const next = { ...preferences, ...change };
@@ -193,12 +179,13 @@ export function Companion({ client }: CompanionProps) {
         </div>
         <button className="companion-close" type="button" aria-label="Close companion panel" onClick={() => { setOpen(false); widgetRef.current?.focus(); }}>×</button>
       </header>
+      {runtimeError && <div role="alert"><p>{runtimeError}</p><button className="surface-action" onClick={refresh}>Reconnect</button></div>}
       <nav className="surface-nav" aria-label="Companion views">{['session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
-      {view === 'session' && summary && <EnergyView label={summary.demo ? 'Demo · This session' : 'This session'} energy={summary.session} trail/>}
+      {view === 'session' && summary && <EnergyView label={summary.demo ? 'Demo · This session' : 'This session'} energy={summary.session} attempts={snapshot?.attempts} trail/>}
       {view === 'settings' && <SettingsView settings={settings}/>}
       {view === 'method' && <MethodView summary={summary}/>}
-      <div className="surface-nav"><button disabled aria-describedby="companion-pause-note">{settings?.enabled ? 'Pause observation' : 'Observation off'}</button></div>
-      <p id="companion-pause-note" className="companion-note">Observation controls are awaiting the background settings connection.</p>
+      <div className="surface-nav"><button disabled={busy || !capabilities.observationControl || !settings?.onboardingCompleted} onClick={() => void toggleObservation()} aria-describedby="companion-pause-note">{settings?.enabled ? 'Pause observation' : 'Resume observation'}</button></div>
+      <p id="companion-pause-note" className="companion-note">{!capabilities.observationControl ? 'Observation controls await the background API.' : !settings?.onboardingCompleted ? 'Complete onboarding before enabling observation.' : summary?.demo ? 'Demo controls change only this preview.' : 'Changes apply across supported tabs.'}</p>
       <details className="companion-details">
         <summary>Make your pet yours ♡</summary>
         <div className="companion-form">

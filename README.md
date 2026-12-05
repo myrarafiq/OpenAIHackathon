@@ -107,3 +107,7 @@ The toolbar popup now opens the product summary UI: Today, Session, Settings, an
 The companion panel shares the energy display and grouped activity marks. The runtime exposes counts only, so marks are grouped by status and capped at 12 per group with full text counts; they do not imply chronology or measured differences.
 
 The earlier background rehearsal remains available at `/popup.html?rehearsal`. To use its background transport in Chrome, open the extension popup URL with that query in an extension page. The product popup never mixes this rehearsal’s totals into real summaries.
+
+## B3 runtime connection
+
+See [the runtime integration handoff](docs/b3-runtime-integration.md) for the proposed optional API, current production limitations and pending installed-Chrome checklist. The popup preview now supports mock Pause/Resume and a demo session switch with an explicit regeneration record. Production controls remain unavailable until the background advertises support.

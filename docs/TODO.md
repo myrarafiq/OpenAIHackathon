@@ -1,4 +1,4 @@
-﻿# Sprout delivery checklist
+# Sprout delivery checklist
 
 Integrated implementation status as of December 5, 2026. Checked items are implemented and included in the combined main integration. Live validation, human agreement, and unfinished runtime behavior remain open even when related UI or fixtures exist. P1 starts after P0 is stable.
 
@@ -29,7 +29,8 @@ Integrated implementation status as of December 5, 2026. Checked items are imple
 - [x] **B2 implemented controls — Pet appearance and position**: name/coat/accessory controls, viewport-normalized drag position, local persistence, and cross-tab preference notifications.
 - [ ] **B2 production integration/validation**: migrate preference writes to Builder A's background API, polish keyboard positioning, verify persistence/navigation and composer clearance in Chrome.
 - [x] **B3 — Session panel and toolbar popup UI** ([PR #4](https://github.com/myrarafiq/OpenAIHackathon/pull/4)): shared energy cards, stated-power 10 W LED comparison, bounded marks grouped by status with complete text counts, visible coverage, today/session/settings/method views, refresh/retry, and Open ChatGPT. Pause is explicitly disabled pending APIs.
-- [ ] **B3 runtime/browser follow-up**: connect pause/resume, live subscriptions, active-tab lookup, ordered attempts and regeneration flags; verify popup/panel interactions in installed Chrome.
+- [x] **B3 UI runtime connection** (`feature/live-session-integration`): optional capability negotiation, scoped snapshots, acknowledgement-based pause/resume UI, subscription/disconnect cleanup, isolated mock state changes, and timestamped attempts with regeneration flags. See [b3-runtime-integration.md](b3-runtime-integration.md).
+- [ ] **B3 production/runtime/browser follow-up**: Builder A implements/advertises the proposed APIs and supplies scoped snapshots/attempts; verify pause/resume, subscriptions, active-tab lookup and popup/panel behavior in installed Chrome. Main is still read only; Chrome automation timed out before inspection.
 - [x] **B4 implemented views — Read-only settings and methodology**: current settings presentation, proxy/source/limitations, LED formula, local privacy, and electricity/carbon distinction.
 - [ ] **B4 remaining — Onboarding and working controls**: two-step enablement, theme/tips changes, deletion confirmation, real pause/resume, and persisted background updates.
 - [x] **B5 implemented fixtures — Visual state previews**: standalone state/theme fixture preview and isolated background rehearsal, separate from live totals.
