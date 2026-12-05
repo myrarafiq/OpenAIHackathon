@@ -192,11 +192,11 @@ export function Companion({ client,initialOpen=false,closeOnOutside=true,session
       </header>
       <nav className="surface-nav" aria-label="Companion views">{['session', 'settings', 'method'].map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
       {summary?.demo && !presentationBuild && <p className="companion-note"><strong>Demo — simulated activity</strong></p>}
-      {view === 'session' && summary && <EnergyView label={summary.demo && !presentationBuild ? 'Demo · This session' : 'This session'} energy={summary.session} attempts={attempts} trail/>}
+      {view === 'session' && summary && <EnergyView sendPreview={presentationBuild} label={summary.demo && !presentationBuild ? 'Demo · This session' : 'This session'} energy={summary.session} attempts={attempts} trail/>}
       {view === 'settings' && <SettingsView settings={settings} client={client}/>}
       {view === 'method' && <MethodView summary={summary}/>}
       <div className="surface-nav"><ObservationControl client={client} settings={settings} demo={summary?.demo && !presentationBuild} onSetup={()=>setView('settings')}/></div>
-      <p id="companion-pause-note" className="companion-note">{presentationBuild ? 'Illustrative estimate · 0.3 Wh per completed exchange.' : summary?.demo ? 'Simulated figures. Your real chats are not counted.' : 'Observation preferences sync across tabs. Live accounting is unavailable.'}</p>
+      <p id="companion-pause-note" className="companion-note">{presentationBuild ? 'Illustrative estimate · sample activity + observed sends × 0.3 Wh. Completion is not verified.' : summary?.demo ? 'Simulated figures. Your real chats are not counted.' : 'Observation preferences sync across tabs. Live accounting is unavailable.'}</p>
       {view==='session' && sessionActions && <details className="companion-details"><summary>Session controls</summary>{sessionActions}</details>}
       {error && <p role="alert">Connection unavailable. Previous totals are retained. <button onClick={refresh}>Try again</button></p>}
       {petError && <p role="alert">{petError}</p>}

@@ -24,7 +24,7 @@ export function Coverage({ energy }: { energy: EnergySummary }) {
   if (!notes.length && energy.coverage === 'complete') return null;
   return <p className="energy-coverage">{notes.join(' ') || 'Coverage is incomplete. Some activity is not included.'}</p>;
 }
-export function EnergyView({ energy, label, trail = false, attempts }: { energy: EnergySummary; label: string; trail?: boolean; attempts?: StoredAttempt[] }) {
+export function EnergyView({ energy, label, trail = false, attempts, sendPreview = false }: { energy: EnergySummary; label: string; trail?: boolean; attempts?: StoredAttempt[]; sendPreview?: boolean }) {
   // The summary has counts, not ordered attempt records. Never invent chronology or regeneration flags.
   const groups = [
     { count: energy.eligibleCompletedAttempts, label: 'Completed', style: 'completed' },
@@ -36,11 +36,11 @@ export function EnergyView({ energy, label, trail = false, attempts }: { energy:
     <div className="energy-surface"><h3>{label}</h3>
       <p className="energy-number" aria-live="polite">{energyText(energy.estimatedWh)} <span>Wh</span></p>
       <p className="energy-comparison">{ledComparison(energy.estimatedWh)}</p>
-      <p>{energy.eligibleCompletedAttempts} completed exchange{energy.eligibleCompletedAttempts === 1 ? '' : 's'}</p>
+      <p>{energy.eligibleCompletedAttempts} {sendPreview ? 'submitted request' : 'completed exchange'}{energy.eligibleCompletedAttempts === 1 ? '' : 's'}</p>
       {trail && attempts !== undefined && <ol className="chronological-trail" aria-label="Chronological attempt trail">
         {[...attempts].sort((a, b) => a.startedAt - b.startedAt || a.attemptId.localeCompare(b.attemptId)).slice(-12).map(attempt => <li key={attempt.attemptId}>
           <time dateTime={new Date(attempt.startedAt).toISOString()}>{new Date(attempt.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
-          {' · '}{attempt.status}{attempt.explicitRegeneration ? ' · ↻ Regeneration' : ''}
+          {' · '}{sendPreview ? 'sent' : attempt.status}{!sendPreview && attempt.explicitRegeneration ? ' · ↻ Regeneration' : ''}
           {attempt.workload !== 'text' ? ` · ${attempt.workload} workload` : ''}
         </li>)}
         {!attempts.length && <li>No recorded attempts in this session.</li>}

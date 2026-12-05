@@ -64,7 +64,7 @@ npm run build
 3. Open or reload `https://chatgpt.com/`, then open Posie’s toolbar popup.
 4. After rebuilding, reload the extension and the ChatGPT tab.
 
-For the dedicated presentation build, run `npm run build:demo` and load `dist-demo`. It uses sample data beside the actual ChatGPT page, captures no activity, and saves no settings or preferences. See [the Chrome demo guide](docs/chrome-demo.md).
+For the dedicated presentation build, run `npm run build:demo` and load `dist-demo`. It starts with sample data beside the actual ChatGPT page and updates illustrative totals from observed send signals. It does not read message contents or persist activity, settings, or preferences. Send-based figures do not establish completed-response energy accounting. See [the Chrome demo guide](docs/chrome-demo.md).
 
 ## Current status
 
