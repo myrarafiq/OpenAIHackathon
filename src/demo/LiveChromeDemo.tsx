@@ -1,3 +1,4 @@
+import { createDemoOperations } from './operation-queue';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Companion, companionStyles } from '../ui/Companion';
@@ -19,13 +20,15 @@ export function mountLiveChromeDemo(shadow:ShadowRoot) {
       today:{...current.summary.today,eligibleCompletedAttempts:count,estimatedWh:count*.3}},
       attempts:[...(current.attempts??[]),{attemptId:crypto.randomUUID(),sessionId:'demo-showcase',tabSessionId:'demo-tab',startedAt:now,completedAt:now,status:'completed',workload:'text',explicitRegeneration:false,estimatedWh:.3}]});
   };
-  let pending=Promise.resolve();
-  const recordSend=()=>{pending=pending.then(addExchange).catch(()=>{
+  const operations = createDemoOperations(addExchange, async () => {
+    client.setDemoSnapshot(await createChromeDemoClient().getSnapshot('sender-tab'));
+  }, () => {
     const notice=shadow.querySelector('#companion-pause-note');
     if(notice)notice.textContent='Could not update this estimate. Refresh ChatGPT and retry.';
-  });};
-  observeSends(doc,recordSend);
-  const reset=async()=>{client.setDemoSnapshot(await createChromeDemoClient().getSnapshot('sender-tab'));};
+  });
+  const recordSend = () => { void operations.send(); };
+  observeSends(doc,recordSend,shadow);
+  const reset = () => operations.reset();
   const sessionActions=createElement('div',{className:'surface-nav'},
     createElement('button',{type:'button',onClick:recordSend},'Add sample send'),
     createElement('button',{type:'button',onClick:()=>void reset()},'Reset session'));
