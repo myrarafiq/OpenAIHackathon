@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="src/assets/posie-readme.png">
-    <img src="src/assets/posie-readme.gif" width="180" alt="Posie gently bobbing and blinking, your little energy companion">
+    <img src="src/assets/posie-readme.gif" width="180" alt="Posie waving and blinking, your little energy companion">
   </picture>
 </p>
 <h1 align="center">Meet Posie 🌱</h1>
