@@ -1,20 +1,20 @@
-﻿# Chrome demo and screenshots
+# Chrome demo and screenshots
 
-The fastest reliable presentation path is the dedicated **Sprout** presentation extension.
+The fastest reliable presentation path is the dedicated **Posie** presentation extension.
 It runs the real companion UI in Shadow DOM beside the actual ChatGPT page in
 Chrome, using illustrative sample records. It does not observe your chats,
 run the adapter, send AI requests, or save activity/settings/preferences.
 
 1. Run `npm ci` once if needed, then `npm run build:demo`.
 2. Open `chrome://extensions`. Enable Developer mode and choose **Load unpacked**.
-3. Select this checkout's `dist-demo` folder. The extension card says **Sprout**, version **0.1.0 presentation**.
-4. Disable other unpacked Sprout builds temporarily; do not remove their data.
+3. Select this checkout's `dist-demo` folder. The extension card says **Posie**, version **0.1.0 presentation**.
+4. Disable other unpacked Posie builds temporarily; do not remove their data.
 5. Open/reload `https://chatgpt.com/` in Chrome. The mascot and session panel open
    automatically, showing **Illustrative estimate**, 0.9 Wh, a stated-power
    LED comparison, an ordered trail with a regeneration, and Today 2.1 Wh.
 6. Expand **Session controls** and use **Add exchange** to update the sample total to 1.2 Wh, then **Reset session**
    to restore the screenshot state. These controls never send a ChatGPT prompt.
-7. Capture the actual Chrome window with the address bar and expanded Sprout panel
+7. Capture the actual Chrome window with the address bar and expanded Posie panel
    visible. The small illustrative-estimate note explains the figures. Drag the mascot if needed.
 8. Close the panel for a compact companion screenshot; click the mascot to reopen.
    Use the toolbar popup for Today / Session / Settings / Method screenshots.

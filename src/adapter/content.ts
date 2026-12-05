@@ -58,5 +58,5 @@ async function bootstrap() {
 
 void bootstrap().catch(() => {
   // No page content or error objects in diagnostics.
-  if (import.meta.env.DEV) console.warn('Sprout bootstrap unavailable; reload the extension.');
+  if (import.meta.env.DEV) console.warn('Posie bootstrap unavailable; reload the extension.');
 });

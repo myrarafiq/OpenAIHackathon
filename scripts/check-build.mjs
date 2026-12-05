@@ -24,7 +24,7 @@ if (output.endsWith('dist-validation')) {
   assert.ok(!content.includes('Start validation'), 'Release must exclude validation controls.');
 }
 if(output.endsWith('dist-demo')) {
-  assert.equal(manifest.name,'Sprout');
+  assert.equal(manifest.name,'Posie');
   assert.ok(content.includes('Illustrative estimate') && content.includes('sprout-presentation-surface'), 'Presentation must retain the illustrative-estimate disclosure.');
   assert.ok(!content.includes('sprout-demo-controls'),'Presentation must omit the top toolbar.');
 } else assert.ok(!content.includes('sprout-presentation-surface'), 'Ordinary builds must exclude the showcase surface.');

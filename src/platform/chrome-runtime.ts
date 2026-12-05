@@ -1,6 +1,6 @@
 import { RUNTIME_PORT } from '../contracts';
 import type { RuntimeClient, RuntimeRequest, RuntimePush, SproutError, SproutResponse } from '../contracts';
-const connectionError = (): SproutError => ({ code: 'UNKNOWN_ERROR', message: 'Sprout lost its connection. Reload the extension or try again.', retryable: true });
+const connectionError = (): SproutError => ({ code: 'UNKNOWN_ERROR', message: 'Posie lost its connection. Reload the extension or try again.', retryable: true });
 export function createChromeClient(): RuntimeClient {
   async function request<T>(type: RuntimeRequest['type'], patch?: unknown): Promise<T> {
     const message = { schemaVersion: 1, requestId: crypto.randomUUID(), type, ...(patch !== undefined ? { patch } : {}) };

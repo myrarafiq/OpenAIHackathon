@@ -1,4 +1,4 @@
-# Sprout mascot
+# Posie mascot
 
 A tiny seedling companion with a mint body, rosy cheeks, espresso eyes, and an asymmetrical pair of leaves. Its personality is curious, gentle, and occasionally cheeky. A brief, optional pout can acknowledge a user-chosen awareness target; it never blocks work or rewards consumption.
 

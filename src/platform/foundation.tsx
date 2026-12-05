@@ -15,12 +15,12 @@ function FoundationCheck() {
     Promise.all([client.getSettings(), client.getSummary()]).then(([settings, summary]) => {
       if (mounted) setStatus(`Transport connected. Observation ${settings.enabled ? 'enabled' : 'off'}. Status: ${summary.observationStatus}.`);
     }).catch(() => {
-      if (mounted) setStatus('Could not reach Sprout. Reload the extension and try again.');
+      if (mounted) setStatus('Could not reach Posie. Reload the extension and try again.');
     });
     return () => { mounted = false; };
   }, [demo]);
   return <main style={{ fontFamily: 'system-ui, sans-serif', padding: 20, minWidth: 280, maxWidth: 400 }}>
-    <h1>Sprout</h1>
+    <h1>Posie</h1>
     <p>{validation ? 'Developer adapter validation — no energy accounting' : demo ? 'Demo — mock transport' : 'Extension foundation check'}</p>
     <p role="status">{status}</p>
     <p>{validation

@@ -1,4 +1,4 @@
-﻿# Sprout delivery checklist
+# Posie delivery checklist
 
 Integrated implementation status as of December 5, 2026. Checked items are implemented in this checkout; PR and commit links record prior merges. Live validation, human agreement, and unfinished runtime behavior remain open even when related UI or fixtures exist. P1 starts after P0 is stable.
 
@@ -62,5 +62,5 @@ Keep completed implementation separate from pending integration and real-browser
 ## Demo deadline integration
 
 - [x] Merge PR #5 UI preparation with S2: retain capability-aware scoped adapters, optional chronological attempt records and regeneration flags; keep authoritative snapshot subscriptions and background-owned preferences.
-- [x] Add a separate Sprout Demo Chrome build with visible simulation labels, sample energy/attempt trail, manual exchange/reset controls, and automatic panel opening. See [Chrome demo](chrome-demo.md).
-- [ ] Capture the installed Sprout Demo on the actual ChatGPT page in Chrome. Do not mark local preview screenshots as an installed-extension check.
+- [x] Add a separate Posie Demo Chrome build with visible simulation labels, sample energy/attempt trail, manual exchange/reset controls, and automatic panel opening. See [Chrome demo](chrome-demo.md).
+- [ ] Capture the installed Posie Demo on the actual ChatGPT page in Chrome. Do not mark local preview screenshots as an installed-extension check.

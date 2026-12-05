@@ -34,7 +34,7 @@ it('does not let a page-dispatched synthetic click enable observation',async()=>
   await act(async()=>root.render(<RuntimeSettings settings={defaultSettings()} client={client}/>));
   const button=(name:string)=>Array.from(host.querySelectorAll('button')).find(b=>b.textContent===name)!;
   await act(async()=>button('Continue setup').click());
-  await act(async()=>button('Enable Sprout').click());
+  await act(async()=>button('Enable Posie').click());
   expect(update).not.toHaveBeenCalled();
   await act(async()=>root.unmount());
 });
@@ -42,7 +42,7 @@ it('does not let a page-dispatched synthetic click enable observation',async()=>
 it('isolates demo preferences from other clients and Chrome globals',async()=>{
   const a=createMockClient(),b=createMockClient();
   await a.updatePetPreferences({name:'Demo pet',position:{x:.3}});
-  expect((await b.getPetPreferences()).name).toBe('Sprout');
+  expect((await b.getPetPreferences()).name).toBe('Posie');
   expect((await a.getPetPreferences()).position.x).toBe(.3);
   expect((await a.getSummary()).demo).toBe(true);
 });

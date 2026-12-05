@@ -31,6 +31,6 @@ export function Pet({ preferences, className = '', status = 'idle' }: PetProps) 
     style={{ '--sprout-pet-tint': tints[preferences.coat] } as CSSProperties}
     onPointerEnter={greetPointer}>
     <style>{styles}</style>
-    <SproutMascot mood={mood} label={`${preferences.name}, your little Sprout companion`} />
+    <SproutMascot mood={mood} label={`${preferences.name}, your little Posie companion`} />
   </span>;
 }

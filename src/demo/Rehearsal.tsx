@@ -30,7 +30,7 @@ function Rehearsal() {
     finally { setBusy(false); }
   }
   return <main style={{ fontFamily: 'system-ui', padding: 22, width: 380, color: '#243a2d', background: '#f7f7f0', minHeight: 440 }}>
-    <h1>Sprout · Demo</h1>
+    <h1>Posie · Demo</h1>
     <p>{extension ? 'Background worker rehearsal' : 'Local reducer preview'} — simulated activity only.</p>
     <p>Start → complete → replay. One completed attempt stays at 0.3 Wh when replayed.</p>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>

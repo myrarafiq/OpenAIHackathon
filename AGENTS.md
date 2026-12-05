@@ -1,10 +1,10 @@
-# Sprout project context
+# Posie project context
 
 Use this file as the quick project brief when working in this repository. The full product requirements document (PRD) supplied by the team is the source of truth if a detail is missing here.
 
 ## Product
 
-Sprout is a Chrome desktop extension for ChatGPT that makes the estimated electricity associated with supported text-chat activity visible in a small, calm companion beside the composer. It offers a session view, a daily summary, and at most one relevant, optional sustainability suggestion per session. Product promise: **“A little awareness for every big idea.”** The goal is energy awareness and deliberate, useful work, not a usage limit or a message counter.
+Posie is a Chrome desktop extension for ChatGPT that makes the estimated electricity associated with supported text-chat activity visible in a small, calm companion beside the composer. It offers a session view, a daily summary, and at most one relevant, optional sustainability suggestion per session. Product promise: **“A little awareness for every big idea.”** The goal is energy awareness and deliberate, useful work, not a usage limit or a message counter.
 
 ## Team and ownership
 
